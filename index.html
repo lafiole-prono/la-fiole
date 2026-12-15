@@ -341,7 +341,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
     </div>
     <aside class="carte offres" aria-labelledby="offres-titre">
       <h2 id="offres-titre">Rejoindre le VIP</h2>
-      <p style="margin:0">Le paiement se fait par message privé : écris-moi avec l'offre choisie, et je t'ouvre l'accès au VIP.</p>
+      <p style="margin:0">Choisis ton offre : la conversation Telegram s'ouvre avec ton message déjà écrit. Je te réponds avec le moyen de paiement, et je t'envoie ton accès dès que c'est réglé.</p>
       <div id="vip-offres" style="display:flex;flex-direction:column;gap:12px"></div>
       <p class="doux" style="margin:0">Les pronos sont donnés à titre indicatif : aucun gain n'est garanti.</p>
     </aside>
@@ -597,7 +597,7 @@ const OFFRES = [
   { cle: "semestre", nom: "6 mois",   prix: 269.99, detail: "Tous les pronos VIP pendant 6 mois", lien: "", mois: 6 }
 ];
 // Paiement par message privé : mets le lien de ton compte (Instagram, Snap, Telegram…) pour que le bouton ouvre la conversation.
-const CONTACT = { lien: "" };
+const CONTACT = { lien: "https://t.me/lafioleVIP" };
 
 // ====== MENTIONS LÉGALES : éditeur du site ======
 // Obligatoire pour un site qui vend (loi pour la confiance dans l'économie numérique).
@@ -1094,10 +1094,12 @@ function afficherVipPublic() {
       bonus = `<small class="bonus">Soit ${euros(parMois)} par mois${economie > 0 ? `, ${euros(economie)} d'économie` : ""}</small>`;
     }
     if (enPromo) bonus = `<small class="bonus">${esc(PROMO.nom)} : ${euros(promo.offre.prix - promo.prix)} de moins</small>`;
+    // Le bouton ouvre la conversation Telegram avec un message déjà écrit
+    const message = `Salut ! Je veux l'offre VIP « ${o.nom} » à ${euros(prixDe(o, promo))}${enPromo ? ` (${PROMO.nom})` : ""}.`;
     const bouton = /^https:\/\//.test(o.lien)
-      ? `<a class="payer" href="${esc(o.lien)}">Choisir</a>`
+      ? `<a class="payer" href="${esc(o.lien)}" target="_blank" rel="noopener">Choisir</a>`
       : /^https:\/\//.test(CONTACT.lien)
-        ? `<a class="payer" href="${esc(CONTACT.lien)}">Payer par message privé</a>`
+        ? `<a class="payer" href="${esc(CONTACT.lien)}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" style="width:18px;height:18px;margin-right:8px"><use href="#avion"/></svg>Commander sur Telegram</a>`
         : '<p class="payer mp">Paiement par message privé</p>';
     const badge = enPromo ? `<span class="badge">${esc(PROMO.nom)} −${PROMO.reduction}\u00a0%</span>` : top ? '<span class="badge">Le moins cher par mois</span>' : "";
     const prix = enPromo ? `<s>${euros(o.prix)}</s>${euros(promo.prix)}` : euros(o.prix);
