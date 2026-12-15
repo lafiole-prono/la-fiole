@@ -323,6 +323,13 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .offre .prix s{margin-right:8px;font-size:17px;font-weight:600;color:var(--doux);font-stretch:100%}
 .offre.promo-on{border:2px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 45%,#5b22e2) border-box}
 .payer{display:flex;align-items:center;justify-content:center;min-height:46px;margin:4px 0 0;border-radius:14px;border:0;background:linear-gradient(90deg,var(--potion-bas),#a54ff7);color:#fff;font:700 16px "Archivo",sans-serif;text-decoration:none;cursor:pointer}
+.accord{display:flex;gap:10px;align-items:flex-start;margin-top:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--bord);font-size:14px;line-height:1.4;color:var(--doux);cursor:pointer}
+.offre .accord{font-weight:500}.offre .accord b{font-size:inherit;font-weight:750;color:var(--texte)}
+.accord input{flex:none;width:20px;height:20px;margin:0;accent-color:#a46bff;cursor:pointer}
+.accord.secoue{animation:secoue .45s ease;border-color:#f2cc63}
+@keyframes secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.payer[aria-disabled="true"]{opacity:.4;filter:saturate(.5);cursor:not-allowed}
+.payer{transition:opacity .25s ease,filter .25s ease}
 .payer.mp{background:transparent;border:1.5px solid var(--bord);color:var(--texte);cursor:default}
 </style>
 <main id="v-vip" hidden>
@@ -593,8 +600,8 @@ let vipCompte = VIP_COMPTE;
 // Colle ici tes liens de paiement (Stripe, PayPal, Lydia…) : le bouton s'active tout seul.
 const OFFRES = [
   { cle: "match",    nom: "Le match", prix: 9.99,   detail: "Le prono VIP d'un match", lien: "" },
-  { cle: "mois",     nom: "1 mois",   prix: 49.99,  detail: "Tous les pronos VIP pendant 1 mois", lien: "" },
-  { cle: "semestre", nom: "6 mois",   prix: 269.99, detail: "Tous les pronos VIP pendant 6 mois", lien: "", mois: 6 }
+  { cle: "mois",     nom: "1 mois",   prix: 49.99,  detail: "Tous les pronos VIP pendant 31 jours", lien: "", jours: 31 },
+  { cle: "semestre", nom: "6 mois",   prix: 269.99, detail: "Tous les pronos VIP pendant 6 mois (186 jours)", lien: "", mois: 6, jours: 186 }
 ];
 // Paiement par message privé : mets le lien de ton compte (Instagram, Snap, Telegram…) pour que le bouton ouvre la conversation.
 const CONTACT = { lien: "https://t.me/lafioleVIP" };
@@ -1095,17 +1102,35 @@ function afficherVipPublic() {
     }
     if (enPromo) bonus = `<small class="bonus">${esc(PROMO.nom)} : ${euros(promo.offre.prix - promo.prix)} de moins</small>`;
     // Le bouton ouvre la conversation Telegram avec un message déjà écrit
-    const message = `Salut ! Je veux l'offre VIP « ${o.nom} » à ${euros(prixDe(o, promo))}${enPromo ? ` (${PROMO.nom})` : ""}.`;
+    const message = `Salut ! Je veux l'offre VIP « ${o.nom} » à ${euros(prixDe(o, promo))}${enPromo ? ` (${PROMO.nom})` : ""}.` +
+      (o.jours ? ` J'ai bien noté que l'accès dure ${o.jours} jours.` : "");
+    const contact = (CONTACT.lien.match(/t\.me\/([\w]+)/) || [])[1];
     const bouton = /^https:\/\//.test(o.lien)
       ? `<a class="payer" href="${esc(o.lien)}" target="_blank" rel="noopener">Choisir</a>`
       : /^https:\/\//.test(CONTACT.lien)
-        ? `<a class="payer" href="${esc(CONTACT.lien)}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" style="width:18px;height:18px;margin-right:8px"><use href="#avion"/></svg>Commander sur Telegram</a>`
+        ? (o.jours ? `<label class="accord"><input type="checkbox" data-accord="${o.cle}"><span>J'ai compris : mon accès VIP dure <b>${o.jours} jours</b>. Ensuite, je recontacte ${contact ? "@" + esc(contact) : "La Fiole"} pour me réengager.</span></label>` : "") +
+          `<a class="payer" data-offre="${o.cle}" ${o.jours ? 'aria-disabled="true" ' : ""}href="${esc(CONTACT.lien)}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true" style="width:18px;height:18px;margin-right:8px"><use href="#avion"/></svg>Commander sur Telegram</a>`
         : '<p class="payer mp">Paiement par message privé</p>';
     const badge = enPromo ? `<span class="badge">${esc(PROMO.nom)} −${PROMO.reduction}\u00a0%</span>` : top ? '<span class="badge">Le moins cher par mois</span>' : "";
     const prix = enPromo ? `<s>${euros(o.prix)}</s>${euros(promo.prix)}` : euros(o.prix);
     return `<div class="offre${enPromo ? " promo-on" : top ? " top" : ""}">${badge}<div class="ligne"><b>${esc(o.nom)}</b><span class="prix">${prix}</span></div><small>${esc(o.detail)}</small>${bonus}${bouton}</div>`;
   }).join("");
 }
+
+// Abonnements : la case « accès 31 jours » doit être cochée avant de commander.
+document.getElementById("vip-offres").addEventListener("change", (e) => {
+  const c = e.target.closest("[data-accord]");
+  if (!c) return;
+  const bouton = document.querySelector(`.payer[data-offre="${c.dataset.accord}"]`);
+  if (bouton) bouton.setAttribute("aria-disabled", c.checked ? "false" : "true");
+});
+document.getElementById("vip-offres").addEventListener("click", (e) => {
+  const b = e.target.closest('.payer[aria-disabled="true"]');
+  if (!b) return;
+  e.preventDefault();
+  const l = b.parentElement.querySelector(".accord");
+  if (l) { l.classList.remove("secoue"); void l.offsetWidth; l.classList.add("secoue"); }
+});
 
 // Les réactions 🔥 n'existent que sur claude.ai : ailleurs, le bouton est masqué.
 const avecFlammes = Boolean(window.claude && typeof window.claude.use === "function");
