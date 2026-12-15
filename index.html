@@ -510,7 +510,7 @@ details.tableau th{color:var(--doux);font-weight:600}
 </style>
 <main id="v-resultats" hidden>
   <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
-  <div class="bandeau bk"><div><h1>Résultats</h1><p>Si tu avais suivi La Fiole avec 100 €, en appliquant la méthode bankroll.</p></div></div>
+  <div class="bandeau bk"><div><h1>Résultats</h1><p>Ce que tu aurais gagné en misant 100 € sur chaque prono, gagnés comme perdus.</p></div></div>
   <div id="res-contenu"></div>
 </main>
 
@@ -1231,23 +1231,22 @@ function joursResultats() {
 const miseDe = (p) => (p.niveau === "vip" ? (Number(p.cote) <= 1.45 ? 6.5 : Number(p.cote) <= 2.3 ? 3 : 1.5) : MISE_MOY[p.niveau]);
 const joue = (p) => p.resultat === "gagne" || p.resultat === "perdu";
 const dateCourte = (iso) => { const [a, m, j] = iso.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
+// Calcul simple : 100 € misés sur chaque pari, à sa cote. Gagné : +100 × (cote − 1). Perdu : −100. Remboursé : 0.
+const MISE_FIXE = 100;
 function courbe(filtre) {
-  let b = 100;
+  let net = 0;
   const jours = joursResultats();
-  const pts = [{ date: jours.length ? jours[0].date : "", v: 100, n: 0, debut: true }];
+  const pts = [{ date: jours.length ? jours[0].date : "", v: 0, n: 0, debut: true }];
   for (const jour of jours) {
-    const liste = jour.paris.filter((p) => (filtre === "tout" ? p.niveau !== "vip" : p.niveau === filtre) && joue(p) && miseDe(p));
+    const liste = jour.paris.filter((p) => (filtre === "tout" ? p.niveau !== "vip" : p.niveau === filtre) && joue(p));
     if (!liste.length) continue;
     if (pts.length === 1) pts[0].date = jour.date;
-    const base = b;
-    for (const p of liste) {
-      const mise = base * miseDe(p) / 100;
-      b += p.resultat === "gagne" ? mise * (Number(p.cote) - 1) : -mise;
-    }
-    pts.push({ date: jour.date, v: Math.round(b * 100) / 100, n: liste.length });
+    for (const p of liste) net += p.resultat === "gagne" ? MISE_FIXE * (Number(p.cote) - 1) : -MISE_FIXE;
+    pts.push({ date: jour.date, v: Math.round(net * 100) / 100, n: liste.length });
   }
   return pts;
 }
+const signe = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + euros(Math.abs(v));
 function bilan(niveau) {
   let joues = 0, gagnes = 0;
   for (const jour of joursResultats()) for (const p of jour.paris) if (p.niveau === niveau && joue(p)) { joues++; if (p.resultat === "gagne") gagnes++; }
@@ -1257,8 +1256,8 @@ const COULEUR_COURBE = { tout: "#c79bff", safe: "var(--safe-encre)", semi: "var(
 function dessinerCourbe(zone, pts, couleur) {
   const W = Math.max(260, zone.clientWidth || 340), H = 200, g = 44, d = 10, h = 12, bas = 26;
   const vals = pts.map((p) => p.v);
-  let min = Math.min(100, ...vals), max = Math.max(100, ...vals);
-  const marge = Math.max((max - min) * 0.12, 3);
+  let min = Math.min(0, ...vals), max = Math.max(0, ...vals);
+  const marge = Math.max((max - min) * 0.12, 10);
   min -= marge; max += marge;
   const X = (i) => g + (pts.length === 1 ? 0 : (i * (W - g - d)) / (pts.length - 1));
   const Y = (v) => h + ((max - v) * (H - h - bas)) / (max - min);
@@ -1267,10 +1266,10 @@ function dessinerCourbe(zone, pts, couleur) {
   const graduations = [max - marge, min + marge].filter((v, i, t) => i === 0 || Math.abs(v - t[0]) > 0.5);
   const id = "deg" + (++numFiole);
   const dernier = pts[pts.length - 1];
-  zone.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Évolution de 100 € à ${euros(dernier.v)}">
+  zone.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gain net : ${signe(dernier.v)} en misant 100 € par pari">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${couleur}" stop-opacity=".28"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></linearGradient></defs>
-    ${graduations.map((v) => `<line class="grille" x1="${g}" x2="${W - d}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${g - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v)} €</text>`).join("")}
-    <line class="depart" x1="${g}" x2="${W - d}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}"/><text x="${g - 8}" y="${(Y(100) + 4).toFixed(1)}" text-anchor="end">100 €</text>
+    ${graduations.map((v) => `<line class="grille" x1="${g}" x2="${W - d}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${g - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))} €</text>`).join("")}
+    <line class="depart" x1="${g}" x2="${W - d}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/><text x="${g - 8}" y="${(Y(0) + 4).toFixed(1)}" text-anchor="end">0 €</text>
     <path class="aire" d="${aire}" fill="url(#${id})"/>
     <path class="ligne" d="${ligne}" stroke="${couleur}" pathLength="1"/>
     <circle class="fin" cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(dernier.v).toFixed(1)}" r="5" fill="${couleur}"/>
@@ -1291,7 +1290,7 @@ function dessinerCourbe(zone, pts, couleur) {
     survol.querySelector("line").setAttribute("transform", `translate(${X(i).toFixed(1)} 0)`);
     const c = survol.querySelector("circle"); c.setAttribute("cx", X(i).toFixed(1)); c.setAttribute("cy", Y(p.v).toFixed(1));
     bulle.hidden = false;
-    bulle.textContent = p.debut ? "Départ : 100 €" : `${dateCourte(p.date)} : ${euros(p.v)} (${pluriel(p.n, "pari")})`;
+    bulle.textContent = p.debut ? "Départ : 0 €" : `${dateCourte(p.date)} : ${signe(p.v)} (${pluriel(p.n, "pari")})`;
     const px = (X(i) * r.width) / W;
     bulle.style.left = Math.min(Math.max(px, 70), r.width - 70) + "px";
     bulle.style.top = Math.max(0, (Y(p.v) * r.height) / H - 44) + "px";
@@ -1315,7 +1314,9 @@ function afficherResultats() {
   if (!filtreChoisi && filtreRes === "tout" && courbe("tout").length < 2 && courbe("vip").length > 1) filtreRes = "vip";
   const pts = courbe(filtreRes);
   const dernier = pts[pts.length - 1];
-  const evo = Math.round((dernier.v - 100) * 10) / 10;
+  const nbParis = pts.reduce((n, p) => n + p.n, 0);
+  const mises = nbParis * MISE_FIXE;
+  const rendement = mises ? Math.round((dernier.v / mises) * 1000) / 10 : 0;
   const stats = [...Object.values(NIVEAUX), NIVEAU_VIP].map((n) => {
     const b = bilan(n.cle);
     return `<div class="stat"><b style="color:${n.encre}">${n.nom}</b><strong>${b.joues ? Math.round((b.gagnes * 100) / b.joues) + "\u00a0%" : "–"}</strong><span>${b.gagnes} gagné${b.gagnes > 1 ? "s" : ""} sur ${b.joues}</span></div>`;
@@ -1326,18 +1327,18 @@ function afficherResultats() {
     const [cl, txt] = etatPari(p.resultat);
     return `<div class="ligne-res"><span class="qui"><span style="color:${n.encre};font-weight:700">${n.nom}</span> · ${esc(p.match)}${p.score ? ` (${esc(p.score)})` : ""}</span><span class="droite"><span class="etat ${cl}">${txt}</span><span class="cote-p">${cote(Number(p.cote))}</span></span><span class="quoi">${esc(p.choix)}</span></div>`;
   }).join("");
-  const tableau = courbe("tout").slice(1).map((p) => `<tr><td>${esc(dateCourte(p.date))}</td><td>${p.n}</td><td>${euros(p.v)}</td></tr>`).join("");
+  const tableau = pts.slice(1).map((p, i) => `<tr><td>${esc(dateCourte(p.date))}</td><td>${p.n}</td><td>${signe(p.v - pts[i].v)}</td><td>${signe(p.v)}</td></tr>`).join("");
   zone.innerHTML = `
     <div class="filtres" role="group" aria-label="Niveau affiché">${FILTRES.map(([k, t]) => `<button type="button" data-filtre="${k}" aria-pressed="${k === filtreRes}">${t}</button>`).join("")}</div>
     <section class="carte courbe-carte">
-      <div class="hero-res"><strong>${euros(dernier.v)}</strong><span class="evo"><i aria-hidden="true">${evo >= 0 ? "▲" : "▼"}</i> ${evo >= 0 ? "+" : "−"}${Math.abs(evo).toLocaleString("fr-FR")}\u00a0%</span></div>
-      <p class="depuis">${pts.length > 1 ? `Avec 100 € au départ, le ${esc(dateCourte(pts[0].date))}, ${filtreRes === "tout" ? "en jouant tous les paris" : "en jouant seulement les " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])}.` : "Pas encore de pari terminé à ce niveau."}</p>
+      <div class="hero-res"><strong>${signe(dernier.v)}</strong><span class="evo"><i aria-hidden="true">${dernier.v >= 0 ? "▲" : "▼"}</i> ${rendement >= 0 ? "+" : "−"}${Math.abs(rendement).toLocaleString("fr-FR")}\u00a0% de rendement</span></div>
+      <p class="depuis">${pts.length > 1 ? `Gain net en misant 100 € sur chaque ${filtreRes === "vip" ? "prono VIP" : filtreRes === "tout" ? "pari gratuit" : "pari " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])} depuis le ${esc(dateCourte(pts[0].date))} : ${pluriel(nbParis, "pari")}, ${euros(mises)} misés, ${euros(mises + dernier.v)} récupérés.` : "Pas encore de pari terminé à ce niveau."}</p>
       <div class="trace" id="res-trace"></div>
     </section>
     <div class="stats">${stats}</div>
     <section class="carte jour-res"><h2>Le ${esc(dateLongue(jour.date).toLowerCase())}</h2>${lignes}</section>
-    <details class="carte tableau" style="padding:4px 16px 12px"><summary>Voir jour par jour</summary><table><thead><tr><th>Jour</th><th>Paris</th><th>Bankroll</th></tr></thead><tbody>${tableau}</tbody></table></details>
-    <p class="note">Calcul : 100 € au départ, mise moyenne de la méthode sur la bankroll du jour (Safe 6,5 %, Semi-safe 3 %, Risqué 1,5 %, et pour un prono VIP selon sa cote), aux cotes relevées vers 1h30. « Tout » compte les paris gratuits, la courbe VIP les pronos VIP. Les paris remboursés ne comptent pas. Les résultats passés ne disent rien des prochains.</p>`;
+    <details class="carte tableau" style="padding:4px 16px 12px"><summary>Voir jour par jour</summary><table><thead><tr><th>Jour</th><th>Paris</th><th>Du jour</th><th>Total</th></tr></thead><tbody>${tableau}</tbody></table></details>
+    <p class="note">Calcul : 100 € misés sur chaque pari, à sa cote (relevée vers 1h30 pour les paris gratuits, annoncée pour les pronos VIP). Un pari gagné rapporte 100 € × (cote − 1), un pari perdu coûte 100 €, un pari remboursé ne compte pas. « Tout » compte les paris gratuits, la courbe VIP les pronos VIP. 100 € par pari est un exemple de calcul, pas une mise conseillée : pour tes vraies mises, suis la méthode Bankroll. Les résultats passés ne disent rien des prochains.</p>`;
   dessinerCourbe(document.getElementById("res-trace"), pts, COULEUR_COURBE[filtreRes]);
   zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; filtreChoisi = true; afficherResultats(); }));
 }
@@ -1352,7 +1353,7 @@ function rendreCarteResultats() {
     // Pas encore de résultats : un dessin en attendant, remplacé par la vraie courbe dès le premier jour noté
     ligne = "M0 31L13 27L25 33L39 24L52 26L65 18L79 21L100 8";
   } else {
-    info.textContent = `100 € → ${euros(pts[pts.length - 1].v)} en suivant La Fiole`;
+    info.textContent = `${signe(pts[pts.length - 1].v)} en misant 100 € par pari`;
     // La vraie courbe, étirée sur toute la largeur de la case
     const vals = pts.map((p) => p.v);
     const min = Math.min(...vals), max = Math.max(...vals), ec = max - min || 1;
