@@ -173,11 +173,34 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .rond{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--semi-encre);flex:none}
 .rond svg{width:20px;height:20px}
 </style>
+<style>
+/* Sur téléphone : 2 onglets en haut, « Paris du jour » et « VIP » (VIP, Résultats, Bankroll) */
+.onglets{display:none}
+@media (max-width:699px){
+  .onglets{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:-8px 0 22px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--bord)}
+  .onglets a{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;color:var(--doux);text-decoration:none;font-weight:750;font-size:16px;transition:color .25s ease}
+  .onglets a[aria-current=page]{color:var(--texte)}
+  .onglets a .or{font:800 17px/1 var(--titre);font-stretch:115%}
+  .onglets a svg{width:15px;height:15px;color:#f2cc63}
+  .onglets .indic{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--bord);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+  .onglets[data-actif=espace] .indic{transform:translateX(100%);background:linear-gradient(135deg,#2a1747,#1b1030);box-shadow:inset 0 0 0 1px rgba(242,204,99,.45)}
+  #v-accueil.mode-espace .grp-paris,#v-accueil:not(.mode-espace) .grp-vip{display:none}
+  #v-accueil.mode-espace .grp-vip > :first-child{margin-top:0}
+}
+</style>
 <main id="v-accueil" class="accueil">
+  <nav class="onglets" id="onglets" aria-label="Sections">
+    <span class="indic" aria-hidden="true"></span>
+    <a href="#" id="ong-paris">Paris du jour</a>
+    <a href="#espace" id="ong-espace"><span class="or">VIP</span><svg class="ic" aria-hidden="true"><use href="#cadenas"/></svg></a>
+  </nav>
+  <div class="grp-paris">
   <span class="date" id="date"></span>
   <h1>Paris du jour</h1>
   <p>Choisis ton niveau de risque.</p>
   <nav class="boutons" aria-label="Niveaux de risque" id="boutons"></nav>
+  </div>
+  <div class="grp-vip">
   <a class="vipbtn" href="#vip">
     <span><b><span class="or">VIP</span> <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg><span class="pastille" id="vip-promo" hidden></span></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
     <span class="grande" aria-hidden="true"><svg class="ic" width="70" height="70"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
@@ -191,6 +214,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
     <span><b>Bankroll</b><small>La méthode pour rester maître de ses mises</small></span>
     <span class="rond" aria-hidden="true"><svg class="ic"><use href="#chevron"/></svg></span>
   </a>
+  </div>
 </main>
 
 <style>
@@ -289,7 +313,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .payer.mp{background:transparent;border:1.5px solid var(--bord);color:var(--texte);cursor:default}
 </style>
 <main id="v-vip" hidden>
-  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
   <div class="bandeau vip">
     <div><h1><span class="or">VIP</span></h1><p>Les pronos maison, avec leur niveau de confiance.</p></div>
     <span class="grande" aria-hidden="true"><svg class="ic" width="76" height="76"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
@@ -343,7 +367,7 @@ label{display:block;margin-top:14px;font-weight:650}
 @media (max-width:420px){.regle,.axe{grid-template-columns:6.2rem minmax(0,1fr) 5.6rem;gap:10px}}
 </style>
 <main id="v-bankroll" hidden>
-  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
   <div class="bandeau bk"><div><h1>Bankroll</h1><p>La méthode de la Fiole pour rester maître de ses mises.</p></div></div>
 
   <section class="carte bloc">
@@ -454,7 +478,7 @@ details.tableau th:first-child,details.tableau td:first-child{text-align:left}
 details.tableau th{color:var(--doux);font-weight:600}
 </style>
 <main id="v-resultats" hidden>
-  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
   <div class="bandeau bk"><div><h1>Résultats</h1><p>Si tu avais suivi La Fiole avec 100 €, en appliquant la méthode bankroll.</p></div></div>
   <div id="res-contenu"></div>
 </main>
@@ -1282,6 +1306,19 @@ function router() {
   if (h === "mentions" && !EDITEUR.nom) h = "";
   const n = Object.values(NIVEAUX).find((x) => x.ancre === h);
   const accueil = !(n || h === "vip" || h === "bankroll" || h === "mentions" || h === "resultats");
+  // Onglets du téléphone
+  const espace = accueil && h === "espace";
+  document.getElementById("v-accueil").classList.toggle("mode-espace", espace);
+  document.getElementById("onglets").dataset.actif = espace ? "espace" : "paris";
+  document.getElementById("ong-paris").toggleAttribute("aria-current", !espace);
+  document.getElementById("ong-espace").toggleAttribute("aria-current", espace);
+  if (espace) document.getElementById("ong-espace").setAttribute("aria-current", "page"); else document.getElementById("ong-paris").setAttribute("aria-current", "page");
+  // Sur téléphone, VIP, Résultats et Bankroll reviennent à l'onglet VIP
+  const tel = window.matchMedia && matchMedia("(max-width: 699px)").matches;
+  document.querySelectorAll('[data-parent="espace"]').forEach((a) => {
+    a.setAttribute("href", tel ? "#espace" : "#");
+    a.lastChild.textContent = tel ? "Retour" : "Paris du jour";
+  });
   document.getElementById("v-accueil").hidden = !accueil;
   document.getElementById("v-niveau").hidden = !n;
   document.getElementById("v-vip").hidden = h !== "vip";
@@ -1298,9 +1335,13 @@ function router() {
   window.scrollTo(0, 0);
 }
 // Glissement vers la droite quand on entre dans un écran, vers la gauche quand on revient.
+let vuePrecedente = location.hash.slice(1);
 if (document.startViewTransition) document.documentElement.classList.add("vt");
 window.addEventListener("hashchange", () => {
-  const sens = location.hash.slice(1) ? "avant" : "arriere";
+  const prof = (h) => (!h ? 0 : h === "espace" ? 1 : 2);
+  const nouvelle = location.hash.slice(1);
+  const sens = prof(nouvelle) >= prof(vuePrecedente) ? "avant" : "arriere";
+  vuePrecedente = nouvelle;
   if (document.startViewTransition && !mouvementReduit()) {
     document.documentElement.dataset.sens = sens;
     document.startViewTransition(router);
