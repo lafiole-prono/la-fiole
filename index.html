@@ -291,6 +291,17 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .bandeau.vip p{color:#e6dcfa}
 .bandeau.vip .grande{position:relative;width:76px;height:76px}
 .prono{padding:16px;display:flex;flex-direction:column;gap:14px;--niv:#b46bff;--niv-encre:#d7b2ff}
+.compte[data-etat=valide]{background:rgba(110,231,160,.16);color:#8ff0b8}
+.compte[data-etat=valide] .pt{background:#6ee7a0}
+.compte[data-etat=perdu]{background:rgba(255,128,160,.14);color:#ffa3bb}
+.compte[data-etat=perdu] .pt{background:#ff8fb1}
+.prono.joue-gagne{border-color:rgba(110,231,160,.35)}
+.selections{display:flex;flex-direction:column;gap:8px}
+.sel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.sel-m{font-size:13px;color:var(--doux)}
+.sel-c{grid-column:1;font-weight:700}
+.sel-s{grid-column:2;grid-row:1 / span 2;align-self:center;font:800 18px var(--titre);font-stretch:105%}
+.note-prono{margin:0;font-size:13px;color:var(--doux)}
 .conf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--doux)}
 .conf .seg{display:flex;gap:4px}.conf .seg i{width:18px;height:8px;border-radius:4px;background:var(--surface2)}.conf .seg i.p{background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut))}
 .conf strong{color:var(--texte)}
@@ -593,7 +604,7 @@ const VIP = [];
 
 // ====== ESPACE : "public" (VIP verrouillé) ou "membres" (VIP ouvert) ======
 const ESPACE = "public";
-const VIP_COMPTE = 1;
+const VIP_COMPTE = 3;
 let vipCompte = VIP_COMPTE;
 
 // ====== OFFRES VIP ======
@@ -1138,18 +1149,30 @@ const avecFlammes = Boolean(window.claude && typeof window.claude.use === "funct
 function afficherVip() {
   if (ESPACE === "public") return afficherVipPublic();
   const zone = document.getElementById("vip-liste");
-  zone.innerHTML = VIP.length ? VIP.map((p) => {
+  // Les pronos déjà joués passent en bas de la liste
+  const liste = [...VIP].sort((a, b) => (a.resultat ? 1 : 0) - (b.resultat ? 1 : 0));
+  const ETATS = { gagne: ["valide", "Validé ✅"], perdu: ["perdu", "Perdu"], annule: ["fini", "Remboursé"] };
+  zone.innerHTML = liste.length ? liste.map((p) => {
     const seg = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= p.confiance ? "p" : ""}"></i>`).join("");
+    const date = p.date || (String(p.id).match(/^\d{4}-\d{2}-\d{2}/) || [JOUR.date])[0];
+    const etat = ETATS[p.resultat];
+    const tete = etat
+      ? `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div><div class="compte" data-etat="${etat[0]}"><span class="pt" aria-hidden="true"></span><span class="t">${etat[1]}</span></div>`
+      : tetePari(p, date);
+    const matchs = p.selections
+      ? `<div class="selections">${p.selections.map((x) => `<div class="sel"><span class="sel-m">${esc(x.match)}</span><span class="sel-c">${esc(x.choix)}</span>${x.score ? `<span class="sel-s chiffre">${esc(x.score)}</span>` : ""}</div>`).join("")}</div>`
+      : equipes(p.match, p.couleurs);
     return `
-    <article class="carte prono">
+    <article class="carte prono${p.resultat ? " joue-" + esc(p.resultat) : ""}">
       ${p.exemple ? '<span class="exemple">Exemple</span>' : ""}
-      ${tetePari(p, p.date || (String(p.id).match(/^\d{4}-\d{2}-\d{2}/) || [JOUR.date])[0])}
-      ${equipes(p.match, p.couleurs)}
+      ${tete}
+      ${matchs}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
         <div class="cote chiffre"><span>Cote</span><b data-cote="${p.cote}">${cote(p.cote)}</b></div>
-        <div class="conf"><span>Confiance</span><span class="seg" aria-hidden="true">${seg}</span><strong>${p.confiance}/5</strong></div>
+        ${p.confiance ? `<div class="conf"><span>Confiance</span><span class="seg" aria-hidden="true">${seg}</span><strong>${p.confiance}/5</strong></div>` : ""}
       </div>
+      ${p.note ? `<p class="note-prono">${esc(p.note)}</p>` : ""}
       ${avecFlammes ? `<div class="bas"><span></span><button class="flamme" data-prono="${esc(p.id)}" aria-pressed="false" disabled><span aria-hidden="true">🔥</span><span class="n" aria-hidden="true"></span></button></div>` : ""}
     </article>`;
   }).join("") : '<div class="carte vide">Pas encore de prono VIP aujourd’hui.</div>';
