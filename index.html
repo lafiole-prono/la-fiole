@@ -460,8 +460,8 @@ footer p{max-width:1000px;margin:0 auto;padding:18px 16px calc(18px + env(safe-a
 .resbtn .mini svg.spark{width:96px;height:44px;display:block;overflow:visible}
 .spark path{fill:none;stroke:#c79bff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trace 1.2s .5s cubic-bezier(.3,.6,.2,1) forwards}
 @keyframes trace{to{stroke-dashoffset:0}}
-.filtres{display:flex;gap:6px;margin-top:16px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--bord);overflow-x:auto}
-.filtres button{flex:1;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--doux);font:700 15px "Archivo",sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease}
+.filtres{display:flex;gap:2px;margin-top:16px;padding:4px;border-radius:999px;background:var(--surface);border:1px solid var(--bord);overflow-x:auto}
+.filtres button{flex:1 0 auto;min-height:40px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--doux);font:700 14px "Archivo",sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s ease,color .2s ease}
 .filtres button[aria-pressed=true]{background:var(--surface2);color:var(--texte);box-shadow:inset 0 0 0 1px var(--bord)}
 .courbe-carte{padding:18px 16px 14px;margin-top:12px}
 .hero-res{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
@@ -479,7 +479,8 @@ footer p{max-width:1000px;margin:0 auto;padding:18px 16px calc(18px + env(safe-a
 .trace text{fill:var(--doux);font:600 11px "Archivo",sans-serif}
 .trace .fin{stroke:var(--surface);stroke-width:2}
 .bulle-info{position:absolute;top:0;padding:6px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--bord);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;transform:translateX(-50%);box-shadow:0 8px 20px -8px #000}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stat{padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--bord)}
 .stat b{display:block;font-size:14px}
 .stat strong{display:block;margin-top:4px;font:800 26px/1 var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
@@ -576,6 +577,11 @@ const MAJ = { debut: 120, fin: 150 }; // en minutes après minuit
 // Un objet par jour, ajouté à la fin. resultat : "gagne", "perdu", "annule" (match annulé ou pari remboursé) ou "inconnu".
 const HISTORIQUE = /*HISTO_DEBUT*/[
 ]/*HISTO_FIN*/;
+
+// Résultats des pronos VIP, ajoutés à la main (gagnés comme perdus). La tâche de nuit n'y touche pas.
+const HISTO_VIP = /*HISTOVIP_DEBUT*/[
+  { date: "2026-12-15", match: "Roumanie F. – Espagne F. et Pays-Bas F. – Pologne F.", choix: "Combiné : victoire de la Roumanie + victoire des Pays-Bas", cote: 1.80, resultat: "gagne", score: "32-30 et 34-26" }
+]/*HISTOVIP_FIN*/;
 
 // ====== PARIS DU JOUR ======
 let JOUR = {
@@ -1210,19 +1216,32 @@ calculer();
 // ====== Résultats ======
 // Mise moyenne de la méthode bankroll, en % de la bankroll du jour.
 const MISE_MOY = { safe: 6.5, semi: 3, risque: 1.5 };
-const FILTRES = [["tout", "Tout"], ["safe", "Safe"], ["semi", "Semi-safe"], ["risque", "Risqué"]];
-let filtreRes = "tout";
+const FILTRES = [["tout", "Tout"], ["safe", "Safe"], ["semi", "Semi-safe"], ["risque", "Risqué"], ["vip", "VIP"]];
+let filtreRes = "tout", filtreChoisi = false;
+const NIVEAU_VIP = { cle: "vip", nom: "VIP", encre: "#f2cc63" };
+const metaNiveau = (cle) => (cle === "vip" ? NIVEAU_VIP : NIVEAUX[cle] || NIVEAUX.safe);
+// Les jours de résultats : paris gratuits (HISTORIQUE) et pronos VIP (HISTO_VIP), par date
+function joursResultats() {
+  const m = new Map();
+  for (const j of HISTORIQUE) m.set(j.date, [...(m.get(j.date) || []), ...(j.paris || [])]);
+  for (const p of HISTO_VIP) m.set(p.date, [...(m.get(p.date) || []), { ...p, niveau: "vip" }]);
+  return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, paris]) => ({ date, paris }));
+}
+// Mise de la méthode : selon le niveau, et pour un prono VIP selon sa cote
+const miseDe = (p) => (p.niveau === "vip" ? (Number(p.cote) <= 1.45 ? 6.5 : Number(p.cote) <= 2.3 ? 3 : 1.5) : MISE_MOY[p.niveau]);
 const joue = (p) => p.resultat === "gagne" || p.resultat === "perdu";
 const dateCourte = (iso) => { const [a, m, j] = iso.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
 function courbe(filtre) {
   let b = 100;
-  const pts = [{ date: HISTORIQUE.length ? HISTORIQUE[0].date : "", v: 100, n: 0, debut: true }];
-  for (const jour of HISTORIQUE) {
-    const liste = (jour.paris || []).filter((p) => (filtre === "tout" || p.niveau === filtre) && joue(p) && MISE_MOY[p.niveau]);
+  const jours = joursResultats();
+  const pts = [{ date: jours.length ? jours[0].date : "", v: 100, n: 0, debut: true }];
+  for (const jour of jours) {
+    const liste = jour.paris.filter((p) => (filtre === "tout" ? p.niveau !== "vip" : p.niveau === filtre) && joue(p) && miseDe(p));
     if (!liste.length) continue;
+    if (pts.length === 1) pts[0].date = jour.date;
     const base = b;
     for (const p of liste) {
-      const mise = base * MISE_MOY[p.niveau] / 100;
+      const mise = base * miseDe(p) / 100;
       b += p.resultat === "gagne" ? mise * (Number(p.cote) - 1) : -mise;
     }
     pts.push({ date: jour.date, v: Math.round(b * 100) / 100, n: liste.length });
@@ -1231,10 +1250,10 @@ function courbe(filtre) {
 }
 function bilan(niveau) {
   let joues = 0, gagnes = 0;
-  for (const jour of HISTORIQUE) for (const p of jour.paris || []) if (p.niveau === niveau && joue(p)) { joues++; if (p.resultat === "gagne") gagnes++; }
+  for (const jour of joursResultats()) for (const p of jour.paris) if (p.niveau === niveau && joue(p)) { joues++; if (p.resultat === "gagne") gagnes++; }
   return { joues, gagnes };
 }
-const COULEUR_COURBE = { tout: "#c79bff", safe: "var(--safe-encre)", semi: "var(--semi-encre)", risque: "var(--risque-encre)" };
+const COULEUR_COURBE = { tout: "#c79bff", safe: "var(--safe-encre)", semi: "var(--semi-encre)", risque: "var(--risque-encre)", vip: "#f2cc63" };
 function dessinerCourbe(zone, pts, couleur) {
   const W = Math.max(260, zone.clientWidth || 340), H = 200, g = 44, d = 10, h = 12, bas = 26;
   const vals = pts.map((p) => p.v);
@@ -1255,7 +1274,7 @@ function dessinerCourbe(zone, pts, couleur) {
     <path class="aire" d="${aire}" fill="url(#${id})"/>
     <path class="ligne" d="${ligne}" stroke="${couleur}" pathLength="1"/>
     <circle class="fin" cx="${X(pts.length - 1).toFixed(1)}" cy="${Y(dernier.v).toFixed(1)}" r="5" fill="${couleur}"/>
-    <text x="${g}" y="${H - 6}">${esc(dateCourte(pts[0].date))}</text>
+    <text x="${g}" y="${H - 6}">Départ</text>
     ${pts.length > 1 ? `<text x="${W - d}" y="${H - 6}" text-anchor="end">${esc(dateCourte(dernier.date))}</text>` : ""}
     <g class="survol" hidden><line x1="0" x2="0" y1="${h}" y2="${H - bas}" stroke="rgba(255,255,255,.35)"/><circle r="5" fill="${couleur}" class="fin"/></g>
     <rect x="0" y="0" width="${W}" height="${H}" fill="transparent" class="zone-survol"/>
@@ -1286,21 +1305,24 @@ function etatPari(r) {
 }
 function afficherResultats() {
   const zone = document.getElementById("res-contenu");
-  const total = HISTORIQUE.reduce((n, j) => n + (j.paris || []).filter(joue).length, 0);
+  const jours = joursResultats();
+  const total = jours.reduce((n, j) => n + j.paris.filter(joue).length, 0);
   if (!total) {
     zone.innerHTML = `<div class="carte res-vide" style="margin-top:12px"><b>La courbe démarre bientôt</b><p>Chaque nuit, les paris de la veille sont vérifiés et ajoutés ici, gagnés comme perdus. Premiers résultats après les matchs du ${esc(jourTexte.toLowerCase())}.</p></div>`;
     return;
   }
+  // Au premier affichage, si seuls des pronos VIP sont terminés, on montre la courbe VIP
+  if (!filtreChoisi && filtreRes === "tout" && courbe("tout").length < 2 && courbe("vip").length > 1) filtreRes = "vip";
   const pts = courbe(filtreRes);
   const dernier = pts[pts.length - 1];
   const evo = Math.round((dernier.v - 100) * 10) / 10;
-  const stats = Object.values(NIVEAUX).map((n) => {
+  const stats = [...Object.values(NIVEAUX), NIVEAU_VIP].map((n) => {
     const b = bilan(n.cle);
     return `<div class="stat"><b style="color:${n.encre}">${n.nom}</b><strong>${b.joues ? Math.round((b.gagnes * 100) / b.joues) + "\u00a0%" : "–"}</strong><span>${b.gagnes} gagné${b.gagnes > 1 ? "s" : ""} sur ${b.joues}</span></div>`;
   }).join("");
-  const jour = HISTORIQUE[HISTORIQUE.length - 1];
+  const jour = jours[jours.length - 1];
   const lignes = (jour.paris || []).map((p) => {
-    const n = NIVEAUX[p.niveau] || NIVEAUX.safe;
+    const n = metaNiveau(p.niveau);
     const [cl, txt] = etatPari(p.resultat);
     return `<div class="ligne-res"><span class="qui"><span style="color:${n.encre};font-weight:700">${n.nom}</span> · ${esc(p.match)}${p.score ? ` (${esc(p.score)})` : ""}</span><span class="droite"><span class="etat ${cl}">${txt}</span><span class="cote-p">${cote(Number(p.cote))}</span></span><span class="quoi">${esc(p.choix)}</span></div>`;
   }).join("");
@@ -1315,9 +1337,9 @@ function afficherResultats() {
     <div class="stats">${stats}</div>
     <section class="carte jour-res"><h2>Le ${esc(dateLongue(jour.date).toLowerCase())}</h2>${lignes}</section>
     <details class="carte tableau" style="padding:4px 16px 12px"><summary>Voir jour par jour</summary><table><thead><tr><th>Jour</th><th>Paris</th><th>Bankroll</th></tr></thead><tbody>${tableau}</tbody></table></details>
-    <p class="note">Calcul : 100 € au départ, mise moyenne de la méthode sur la bankroll du jour (Safe 6,5 %, Semi-safe 3 %, Risqué 1,5 %), aux cotes relevées vers 1h30. Les paris remboursés ne comptent pas. Les résultats passés ne disent rien des prochains.</p>`;
+    <p class="note">Calcul : 100 € au départ, mise moyenne de la méthode sur la bankroll du jour (Safe 6,5 %, Semi-safe 3 %, Risqué 1,5 %, et pour un prono VIP selon sa cote), aux cotes relevées vers 1h30. « Tout » compte les paris gratuits, la courbe VIP les pronos VIP. Les paris remboursés ne comptent pas. Les résultats passés ne disent rien des prochains.</p>`;
   dessinerCourbe(document.getElementById("res-trace"), pts, COULEUR_COURBE[filtreRes]);
-  zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; afficherResultats(); }));
+  zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; filtreChoisi = true; afficherResultats(); }));
 }
 function rendreCarteResultats() {
   const pts = courbe("tout");
