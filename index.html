@@ -55,6 +55,9 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 @keyframes vt-entre-d{from{opacity:0;transform:translateX(28%)}}
 @keyframes vt-sort-d{to{opacity:0;transform:translateX(18%) scale(.96)}}
 @keyframes vt-entre-g{from{opacity:0;transform:translateX(-28%)}}
+/* Or du VIP : dégradé métal avec un reflet qui passe */
+.or{background:linear-gradient(110deg,#c9922a 0%,#f2cc63 28%,#fff3c4 44%,#f2cc63 58%,#c9922a 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#f2cc63;filter:drop-shadow(0 2px 10px rgba(242,204,99,.22));animation:or 5s ease-in-out 1s infinite}
+@keyframes or{0%{background-position:100% 0}45%,100%{background-position:-60% 0}}
 /* Bulles qui montent en fond, très légères */
 .fond-bulles{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;view-transition-name:fond}
 .fond-bulles i{position:absolute;bottom:-24px;border-radius:50%;border:1px solid rgba(200,165,255,.5);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0 12%,rgba(180,130,255,.16) 30%,rgba(180,130,255,.05) 75%);box-shadow:0 0 8px rgba(180,120,255,.18);opacity:0;will-change:transform;animation:monte linear infinite}
@@ -151,11 +154,11 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
   background:linear-gradient(160deg,#2a1747,#150d24 70%) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 35%,#5b22e2 65%,#f0a6ff) border-box;
   box-shadow:0 18px 40px -22px #b46bff;transition:transform .14s ease,filter .14s ease}
 .vipbtn b{display:flex;align-items:center;gap:10px;font:800 36px/1 var(--titre);font-stretch:118%;letter-spacing:-0.02em}
-.vipbtn b svg{width:24px;height:24px;color:#e9c6ff}
+.vipbtn b svg{width:24px;height:24px;color:#f2cc63}
 .vipbtn small{display:block;margin-top:8px;font-size:15px;font-weight:600;color:#e6dcfa}
 .vipbtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-160%) skewX(-14deg);animation:reflet 5s ease-in-out 1.2s infinite;pointer-events:none}
 @keyframes reflet{0%{transform:translateX(-160%) skewX(-14deg)}30%,100%{transform:translateX(360%) skewX(-14deg)}}
-.pastille{padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut));color:#fff;font:800 14px/1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:0;animation:pouls 2.4s ease-in-out infinite}
+.pastille{padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#fff0b5,#f2cc63 45%,#c9922a);color:#3b2603;font:800 14px/1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:0;animation:pouls 2.4s ease-in-out infinite}
 @keyframes pouls{50%{transform:scale(1.08)}}
 .vipbtn .grande{position:relative;width:70px;height:70px}
 .bulles{position:absolute;inset:0;pointer-events:none}
@@ -176,7 +179,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
   <p>Choisis ton niveau de risque.</p>
   <nav class="boutons" aria-label="Niveaux de risque" id="boutons"></nav>
   <a class="vipbtn" href="#vip">
-    <span><b>VIP <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg><span class="pastille" id="vip-promo" hidden></span></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
+    <span><b><span class="or">VIP</span> <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg><span class="pastille" id="vip-promo" hidden></span></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
     <span class="grande" aria-hidden="true"><svg class="ic" width="70" height="70"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
   </a>
   <a class="bkbtn resbtn" href="#resultats">
@@ -264,7 +267,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 @media (max-width:760px){.vipgrille{grid-template-columns:minmax(0,1fr)}}
 .verrou{position:relative;display:flex;flex-direction:column;gap:12px}
 .cadenas{padding:24px 20px;text-align:center}
-.cadenas .ic{width:34px;height:34px;margin:0 auto;color:#d7b2ff}
+.cadenas .ic{width:34px;height:34px;margin:0 auto;color:#f2cc63}
 .cadenas b{display:block;margin-top:10px;font:800 22px/1.15 var(--titre);font-stretch:112%}
 .cadenas p{margin:6px 0 0;color:var(--doux)}
 .sk{height:12px;border-radius:6px;background:var(--surface2)}
@@ -287,7 +290,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 <main id="v-vip" hidden>
   <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
   <div class="bandeau vip">
-    <div><h1>VIP</h1><p>Les pronos maison, avec leur niveau de confiance.</p></div>
+    <div><h1><span class="or">VIP</span></h1><p>Les pronos maison, avec leur niveau de confiance.</p></div>
     <span class="grande" aria-hidden="true"><svg class="ic" width="76" height="76"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
   </div>
   <div class="vipgrille" id="vip-public" hidden>
