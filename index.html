@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La Fiole</title>
 <meta name="description" content="Les paris foot du jour en 3 niveaux : Safe, Semi-safe et Risqué, avec les cotes, une méthode bankroll et un espace VIP.">
 <meta property="og:type" content="website">
@@ -15,55 +15,119 @@
 <meta property="og:url" content="https://lafiole-prono.github.io/la-fiole/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="La Fiole : les paris foot du jour classés en trois niveaux, Safe, Semi-safe et Risqué, chacun sur son propre écran, plus un espace VIP avec des pronos maison, leur cote, un niveau de confiance et des réactions flamme. Interface sombre violette façon appli de pronostics, avec une fiole comme logo.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<meta name="theme-color" content="#0e0a16">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e27bff'/%3E%3Cstop offset='1' stop-color='%236a2cf0'/%3E%3C/linearGradient%3E%3CclipPath id='c'%3E%3Cpath d='M20 8H28V17.58A14 14 0 1 1 20 17.58Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='48' height='48' fill='%23241a36'/%3E%3Cpath d='M4 26q5-2.6 10 0t10 0t10 0t10 0V48H4Z' fill='url(%23p)'/%3E%3C/g%3E%3Cpath d='M20 8H28V17.58A14 14 0 1 1 20 17.58Z' fill='none' stroke='%23efe6ff' stroke-width='2.6'/%3E%3Crect x='17.5' y='5' width='13' height='3.6' rx='1.8' fill='%23efe6ff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icone.png">
 <style>
-:root{color-scheme:dark;--fond:#0d0b14;--carte:#17141f;--carte2:#221d2e;--bord:#2e2840;--texte:#efeaf7;--doux:#a79fb8;--violet:#a78bfa;--violet-fort:#7c3aed;--safe:#6cb6ff;--semi:#f5c04a;--risque:#ff8a5b}
+@font-face{font-family:"Archivo";src:url("fonts/archivo.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{
+  color-scheme:dark;
+  --fond:#0e0a16;--surface:#181224;--surface2:#221a33;--bord:#30264a;
+  --texte:#f4effc;--doux:#ab9fc2;
+  --safe:#ddd0ff;--semi:#a98aff;--risque:#6428ee;
+  --safe-txt:#1b1030;--semi-txt:#170c30;--risque-txt:#ffffff;
+  --safe-encre:#ddd0ff;--semi-encre:#bfa6ff;--risque-encre:#a47dff;
+  --potion-haut:#e27bff;--potion-bas:#7b35f5;
+  --titre:"Archivo",system-ui,sans-serif;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--fond);color:var(--texte);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.gros{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-0.02em;line-height:1.05;margin:0}
-a{color:var(--violet)}
-main{flex:1 0 auto;width:100%;max-width:1000px;margin:0 auto;padding:32px 16px 48px}
-.carte{background:var(--carte);border:1px solid var(--bord);border-radius:16px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--fond);color:var(--texte);font:450 16px/1.5 "Archivo",system-ui,sans-serif;font-stretch:100%;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.gros{font-family:var(--titre);font-stretch:125%;font-weight:800;letter-spacing:-0.025em;line-height:1.02;margin:0}
+a{color:var(--semi-encre)}
+main{flex:1 0 auto;width:100%;max-width:1000px;margin:0 auto;padding:28px 16px 48px}
+main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
+@keyframes vue{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.carte{background:var(--surface);border:1px solid var(--bord);border-radius:18px}
 .doux{color:var(--doux);font-size:14px}
+.chiffre{font-variant-numeric:tabular-nums}
+.ic{display:block;flex:none}
 [hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
+<!-- Dessins réutilisés : la fiole et les icônes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="potion" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--potion-haut)"/><stop offset="1" stop-color="var(--potion-bas)"/></linearGradient>
+    <clipPath id="interieur"><path d="M20 8H28V17.58A14 14 0 1 1 20 17.58Z"/></clipPath>
+  </defs>
+  <symbol id="logo" viewBox="0 0 48 48">
+    <g clip-path="url(#interieur)">
+      <rect width="48" height="48" fill="#241a36"/>
+      <path d="M4 26q5-2.6 10 0t10 0t10 0t10 0V48H4Z" fill="url(#potion)"/>
+      <circle cx="19" cy="37" r="1.9" fill="#fff" opacity=".5"/>
+      <circle cx="27.5" cy="33" r="1.3" fill="#fff" opacity=".45"/>
+      <circle cx="24" cy="41" r="1" fill="#fff" opacity=".4"/>
+    </g>
+    <path d="M20 8H28V17.58A14 14 0 1 1 20 17.58Z" fill="none" stroke="#efe6ff" stroke-width="2.4" stroke-linejoin="round"/>
+    <rect x="17.5" y="5" width="13" height="3.6" rx="1.8" fill="#efe6ff"/>
+    <rect x="20.6" y="1" width="6.8" height="4.8" rx="1.4" fill="#c7b2ff"/>
+    <path d="M14.6 25.5a11.5 11.5 0 0 0-1.4 7.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  </symbol>
+  <symbol id="cadenas" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="11" rx="3" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="retour" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
 <style>
-.tete{border-bottom:1px solid var(--bord)}
-.tete div{max-width:1000px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.marque{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--texte);font:700 22px 'Space Grotesk',Inter,sans-serif;min-height:44px}
-.marque span{font-size:28px}
-.age{padding:4px 10px;border-radius:999px;background:var(--texte);color:var(--fond);font-size:13px;font-weight:700}
+.tete{border-bottom:1px solid var(--bord);padding-top:env(safe-area-inset-top)}
+.tete div{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.marque{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--texte);font:800 23px/1 var(--titre);font-stretch:118%;letter-spacing:-0.02em;min-height:48px}
+.marque svg{width:38px;height:38px}
+.age{padding:5px 11px;border-radius:999px;border:1.5px solid var(--texte);font-size:13px;font-weight:800;line-height:1.2}
 </style>
 <header class="tete"><div>
-  <a class="marque" href="#"><span aria-hidden="true">⚗️</span>La Fiole</a>
-  <span class="age">18+</span>
+  <a class="marque" href="#"><svg class="ic" aria-hidden="true"><use href="#logo"/></svg>La Fiole</a>
+  <span class="age" aria-label="Interdit aux moins de 18 ans">18+</span>
 </div></header>
 
 <style>
 .accueil{text-align:center}
-.date{display:inline-block;padding:6px 14px;border:1px solid var(--bord);border-radius:999px;color:var(--doux);font-size:14px;font-weight:600}
-.accueil h1{font-size:clamp(40px,9vw,64px);margin-top:16px}
-.accueil p{margin:10px 0 0;color:var(--doux);font-size:18px}
-.boutons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:32px;text-align:left}
-.niv{display:flex;flex-direction:column;justify-content:space-between;min-height:180px;padding:22px;border-radius:20px;color:#0d0b14;text-decoration:none}
-.niv:focus-visible,.vipbtn:focus-visible,.retour:focus-visible,.flamme:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
-.niv.safe{background:var(--safe)}.niv.semi{background:var(--semi)}.niv.risque{background:var(--risque)}
-.jauge{display:flex;gap:4px}.jauge i{width:24px;height:8px;border-radius:4px;background:rgba(13,11,20,.22)}.jauge i.p{background:#0d0b14}
-.niv b{display:block;font:700 42px/1.05 'Space Grotesk',Inter,sans-serif;letter-spacing:-0.02em}
-.niv small{display:block;margin-top:6px;font-size:15px;font-weight:600}
-.vipbtn{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:22px;border-radius:20px;background:var(--violet-fort);color:#fff;text-decoration:none;text-align:left}
-.vipbtn b{display:block;font:700 34px/1.05 'Space Grotesk',Inter,sans-serif}
-.vipbtn small{display:block;margin-top:6px;font-size:15px;opacity:.9}
-.vipbtn .f{font-size:48px}
-.bkbtn{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:20px 22px;border-radius:20px;background:var(--carte);border:1px solid var(--bord);color:var(--texte);text-decoration:none;text-align:left}
-.bkbtn b{display:block;font:700 28px/1.05 'Space Grotesk',Inter,sans-serif}
+.date{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--doux);font-size:14px;font-weight:600}
+.date::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--potion-haut);box-shadow:0 0 10px var(--potion-haut)}
+.accueil h1{font-size:clamp(44px,12.5vw,76px);margin-top:18px}
+.accueil > p{margin:12px 0 0;color:var(--doux);font-size:18px}
+.boutons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:30px;text-align:left}
+.niv{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;min-height:136px;padding:20px 18px 20px 22px;border-radius:24px;text-decoration:none;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);transition:transform .14s ease,filter .14s ease}
+.niv.safe{background:var(--safe);color:var(--safe-txt)}
+.niv.semi{background:var(--semi);color:var(--semi-txt)}
+.niv.risque{background:var(--risque);color:var(--risque-txt);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.niv b{display:block;font:800 40px/1 var(--titre);font-stretch:118%;letter-spacing:-0.03em;white-space:nowrap}
+@media (min-width:700px){.niv b{font-size:32px}}
+.niv small{display:block;margin-top:8px;font-size:15px;font-weight:650;line-height:1.35}
+.niv .dose{width:62px;height:62px;margin-bottom:-4px}
+.niv:active,.vipbtn:active,.bkbtn:active{transform:scale(.97);filter:brightness(1.06)}
+@media (hover:hover){.niv:hover,.vipbtn:hover,.bkbtn:hover{transform:translateY(-2px)}}
+/* Le premier affichage : les cartes arrivent l'une après l'autre et les fioles se remplissent */
+.boutons .niv{animation:arrivee .5s cubic-bezier(.2,.7,.3,1) both}
+.boutons .niv:nth-child(2){animation-delay:.08s}.boutons .niv:nth-child(3){animation-delay:.16s}
+.dose .liq{animation:remplir 1s cubic-bezier(.3,.6,.2,1) both}
+.boutons .niv:nth-child(1) .liq{animation-delay:.3s}.boutons .niv:nth-child(2) .liq{animation-delay:.4s}.boutons .niv:nth-child(3) .liq{animation-delay:.5s}
+.deja .boutons .niv,.deja .boutons .liq{animation:none}
+@keyframes arrivee{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes remplir{from{transform:translateY(30px)}to{transform:none}}
+
+.vipbtn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:20px 18px 20px 22px;border-radius:24px;color:#fff;text-decoration:none;text-align:left;border:2px solid transparent;
+  background:linear-gradient(160deg,#2a1747,#150d24 70%) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 35%,#5b22e2 65%,#f0a6ff) border-box;
+  box-shadow:0 18px 40px -22px #b46bff;transition:transform .14s ease,filter .14s ease}
+.vipbtn b{display:flex;align-items:center;gap:10px;font:800 36px/1 var(--titre);font-stretch:118%;letter-spacing:-0.02em}
+.vipbtn b svg{width:24px;height:24px;color:#e9c6ff}
+.vipbtn small{display:block;margin-top:8px;font-size:15px;font-weight:600;color:#e6dcfa}
+.vipbtn .grande{position:relative;width:70px;height:70px}
+.bulles{position:absolute;inset:0;pointer-events:none}
+.grande{--monte:-48px}
+.bulles i{position:absolute;bottom:20%;width:5px;height:5px;border-radius:50%;background:#fff;opacity:0;animation:bulle 3s ease-in infinite}
+.bulles i:nth-child(1){left:45%}.bulles i:nth-child(2){left:53%;width:4px;height:4px;animation-delay:1s}.bulles i:nth-child(3){left:48%;width:3px;height:3px;animation-delay:2s}
+@keyframes bulle{0%{transform:translateY(0);opacity:0}15%{opacity:.8}75%{opacity:.45}100%{transform:translateY(var(--monte));opacity:0}}
+
+.bkbtn{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:18px 18px 18px 22px;border-radius:24px;background:var(--surface);border:1px solid var(--bord);color:var(--texte);text-decoration:none;text-align:left;transition:transform .14s ease,filter .14s ease}
+.bkbtn b{display:block;font:800 26px/1.05 var(--titre);font-stretch:118%;letter-spacing:-0.02em}
 .bkbtn small{display:block;margin-top:6px;font-size:15px;color:var(--doux)}
-.bkbtn .fl{font-size:28px;color:var(--violet)}
-.bkbtn:focus-visible{outline:3px solid var(--texte);outline-offset:3px}
+.rond{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--semi-encre);flex:none}
+.rond svg{width:20px;height:20px}
 </style>
 <main id="v-accueil" class="accueil">
   <span class="date" id="date"></span>
@@ -71,82 +135,103 @@ main{flex:1 0 auto;width:100%;max-width:1000px;margin:0 auto;padding:32px 16px 4
   <p>Choisis ton niveau de risque.</p>
   <nav class="boutons" aria-label="Niveaux de risque" id="boutons"></nav>
   <a class="vipbtn" href="#vip">
-    <span><b>VIP <span id="vip-cadenas" hidden aria-label="verrouillé">🔒</span></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
-    <span class="f" aria-hidden="true">⚗️</span>
+    <span><b>VIP <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
+    <span class="grande" aria-hidden="true"><svg class="ic" width="70" height="70"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
   </a>
   <a class="bkbtn" href="#bankroll">
     <span><b>Bankroll</b><small>La méthode pour rester maître de ses mises</small></span>
-    <span class="fl" aria-hidden="true">→</span>
+    <span class="rond" aria-hidden="true"><svg class="ic"><use href="#chevron"/></svg></span>
   </a>
 </main>
 
 <style>
-.retour{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--doux);text-decoration:none;font-weight:600}
-.bandeau{margin-top:8px;padding:24px;border-radius:20px;color:#0d0b14}
-.bandeau h1{font-size:clamp(40px,9vw,60px)}
-.bandeau p{margin:8px 0 0;font-weight:600}
-.liste{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.pari{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px 20px}
-.pari .g{flex:1 1 280px}
-.meta{font-size:13px;color:var(--doux)}
-.match{font-weight:600;margin-top:2px}
-.choix{font-size:18px;font-weight:700;margin-top:6px}
-.chiffres{display:flex;gap:24px;align-items:flex-end;text-align:right}
-.chiffres span{display:block;font-size:13px;color:var(--doux)}
-.chiffres strong{display:block;font-size:18px}
-.chiffres .cote{font:700 30px/1 'Space Grotesk',Inter,sans-serif}
+.retour{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-6px;padding-right:8px;color:var(--doux);text-decoration:none;font-weight:650}
+.retour svg{width:22px;height:22px}
+.bandeau{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:6px;padding:22px 20px 22px 24px;border-radius:24px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.bandeau h1{font-size:clamp(42px,11vw,64px)}
+.bandeau .quand{display:block;margin-top:10px;font-weight:700}
+.bandeau p{margin:4px 0 0;font-weight:600;line-height:1.4}
+.bandeau .dose{width:72px;height:72px}
+.liste{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.pari{padding:16px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.pari-tete{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--doux);font-weight:600}
+.pari-tete .comp{flex:1}
+.drapeau{display:inline-flex;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18);flex:none}
+.drapeau svg{width:100%;height:100%}
+.heure{padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--texte);font-weight:700;font-variant-numeric:tabular-nums}
+.equipes{display:flex;flex-direction:column;gap:8px}
+.eq{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;line-height:1.2}
+.ecu{display:grid;place-items:center;width:34px;height:38px;flex:none;font:800 11px/1 var(--titre);font-stretch:100%;letter-spacing:.02em;color:var(--texte);background:#33284d;clip-path:path("M17 0L34 5V19C34 29 26 35 17 38C8 35 0 29 0 19V5Z")}
+.choix-bloc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--niv) 14%,var(--surface))}
+.choix-bloc .choix{font-size:18px;font-weight:750;line-height:1.25;color:var(--texte)}
+.choix-bloc .cote{grid-row:span 2;text-align:right;font:800 34px/1 var(--titre);font-stretch:110%;letter-spacing:-0.02em;color:var(--niv-encre);font-variant-numeric:tabular-nums}
+.choix-bloc .cote span{display:block;margin-bottom:4px;font:600 12px/1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:0;color:var(--doux)}
+.proba{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--doux)}
+.proba .barre{flex:1;max-width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.proba .barre i{display:block;height:100%;border-radius:3px;background:var(--niv-encre)}
 .note{margin:16px 0 0;font-size:13px;color:var(--doux)}
+.lien-mise{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;background:var(--surface2);color:var(--texte);text-decoration:none;font-weight:650;font-size:15px}
+.lien-mise svg{width:16px;height:16px;color:var(--semi-encre)}
 </style>
 <main id="v-niveau" hidden>
-  <a class="retour" href="#">← Paris du jour</a>
-  <div class="bandeau" id="n-bandeau"><h1 id="n-titre"></h1><p id="n-info"></p></div>
+  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <div class="bandeau" id="n-bandeau">
+    <div><h1 id="n-titre"></h1><span class="quand" id="n-quand"></span><p id="n-info"></p></div>
+    <span id="n-dose" aria-hidden="true"></span>
+  </div>
   <div class="liste" id="n-liste"></div>
   <p class="note" id="n-note"></p>
-  <p class="note"><a href="#bankroll">Comment calculer ma mise →</a></p>
+  <a class="lien-mise" href="#bankroll">Comment calculer ma mise <svg class="ic" aria-hidden="true"><use href="#chevron"/></svg></a>
 </main>
 
 <style>
-.bandeau.vip{background:var(--violet-fort);color:#fff}
-.prono{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.prono .haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.bandeau.vip{color:#fff;border:2px solid transparent;box-shadow:none;background:linear-gradient(160deg,#2a1747,#150d24 70%) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 35%,#5b22e2 65%,#f0a6ff) border-box}
+.bandeau.vip p{color:#e6dcfa}
+.bandeau.vip .grande{position:relative;width:76px;height:76px}
+.prono{padding:16px;display:flex;flex-direction:column;gap:14px;--niv:#b46bff;--niv-encre:#d7b2ff}
 .conf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--doux)}
-.conf .seg{display:flex;gap:4px}.conf .seg i{width:20px;height:8px;border-radius:4px;background:var(--carte2)}.conf .seg i.p{background:var(--violet)}
-.bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--bord);padding-top:12px}
-.flamme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord);background:var(--carte2);color:var(--texte);font:600 16px Inter,sans-serif;cursor:pointer}
-.flamme[aria-pressed=true]{background:#3b1d12;border-color:#ff8a5b;color:#ffb48f}
+.conf .seg{display:flex;gap:4px}.conf .seg i{width:18px;height:8px;border-radius:4px;background:var(--surface2)}.conf .seg i.p{background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut))}
+.conf strong{color:var(--texte)}
+.bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.flamme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord);background:var(--surface2);color:var(--texte);font:650 16px "Archivo",sans-serif;cursor:pointer;transition:transform .12s ease}
+.flamme:active{transform:scale(.94)}
+.flamme[aria-pressed=true]{background:#3a1a2c;border-color:#ff8fc8;color:#ffc2e2}
 .flamme:disabled{cursor:default;opacity:.7}
-.exemple{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--carte2);color:var(--doux);font-size:12px;font-weight:600}
-.vide{padding:24px;text-align:center;color:var(--doux)}
-.vipgrille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;margin-top:20px;align-items:start}
+.exemple{display:inline-block;padding:2px 8px;border-radius:6px;background:var(--surface2);color:var(--doux);font-size:12px;font-weight:650}
+.vide{padding:28px 20px;text-align:center;color:var(--doux)}
+.vipgrille{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:16px;margin-top:18px;align-items:start}
 @media (max-width:760px){.vipgrille{grid-template-columns:minmax(0,1fr)}}
 .verrou{position:relative;display:flex;flex-direction:column;gap:12px}
-.cadenas{padding:22px;text-align:center}
-.cadenas .ic{font-size:40px}
-.cadenas b{display:block;margin-top:6px;font:700 22px 'Space Grotesk',Inter,sans-serif}
+.cadenas{padding:24px 20px;text-align:center}
+.cadenas .ic{width:34px;height:34px;margin:0 auto;color:#d7b2ff}
+.cadenas b{display:block;margin-top:10px;font:800 22px/1.15 var(--titre);font-stretch:112%}
 .cadenas p{margin:6px 0 0;color:var(--doux)}
-.sk{height:12px;border-radius:6px;background:var(--carte2)}
+.sk{height:12px;border-radius:6px;background:var(--surface2)}
 .sk.g{height:20px}
 .offres{padding:20px;display:flex;flex-direction:column;gap:12px}
-.offres h2{font-size:24px}
-.offre{padding:16px;border-radius:14px;background:var(--carte2);border:1px solid var(--bord);display:flex;flex-direction:column;gap:8px}
+.offres h2{font-size:26px}
+.offre{position:relative;padding:16px;border-radius:16px;background:var(--surface2);border:1px solid var(--bord);display:flex;flex-direction:column;gap:8px}
+.offre.top{border:2px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 45%,#5b22e2) border-box}
+.offre .badge{align-self:flex-start;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut));color:#fff;font-size:12px;font-weight:750}
 .offre .ligne{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .offre b{font-size:17px}
-.offre .prix{font:700 26px 'Space Grotesk',Inter,sans-serif;white-space:nowrap}
+.offre .prix{font:800 27px/1 var(--titre);font-stretch:110%;white-space:nowrap;font-variant-numeric:tabular-nums}
 .offre small{color:var(--doux);font-size:14px}
-.offre .bonus{color:var(--violet);font-weight:600}
-.payer{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:0;background:var(--violet-fort);color:#fff;font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
-.payer:disabled{background:var(--bord);color:var(--doux);cursor:default}
-.payer.mp{margin:0;background:transparent;border:1px solid var(--violet);color:var(--violet);cursor:default}
-.payer:focus-visible{outline:3px solid var(--texte);outline-offset:2px}
+.offre .bonus{color:#e0bfff;font-weight:650}
+.payer{display:flex;align-items:center;justify-content:center;min-height:46px;margin:4px 0 0;border-radius:14px;border:0;background:linear-gradient(90deg,var(--potion-bas),#a54ff7);color:#fff;font:700 16px "Archivo",sans-serif;text-decoration:none;cursor:pointer}
+.payer.mp{background:transparent;border:1.5px solid var(--bord);color:var(--texte);cursor:default}
 </style>
 <main id="v-vip" hidden>
-  <a class="retour" href="#">← Paris du jour</a>
-  <div class="bandeau vip"><h1>⚗️ VIP</h1><p>Les pronos maison, avec leur niveau de confiance.</p></div>
+  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <div class="bandeau vip">
+    <div><h1>VIP</h1><p>Les pronos maison, avec leur niveau de confiance.</p></div>
+    <span class="grande" aria-hidden="true"><svg class="ic" width="76" height="76"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
+  </div>
   <div class="vipgrille" id="vip-public" hidden>
     <div class="verrou">
       <div class="carte cadenas">
-        <div class="ic" aria-hidden="true">🔒</div>
-        <b>Réservé aux membres VIP</b>
+        <svg class="ic" aria-hidden="true"><use href="#cadenas"/></svg>
+        <b>Réservé aux membres&nbsp;VIP</b>
         <p id="vip-compte"></p>
       </div>
       <div id="vip-apercu" aria-hidden="true"></div>
@@ -163,48 +248,51 @@ main{flex:1 0 auto;width:100%;max-width:1000px;margin:0 auto;padding:32px 16px 4
 </main>
 
 <style>
-.bandeau.bk{background:var(--carte2);color:var(--texte);border:1px solid var(--bord)}
+.bandeau.bk{background:var(--surface2);color:var(--texte);box-shadow:none;border:1px solid var(--bord)}
 .bandeau.bk p{color:var(--doux)}
-.bloc{padding:20px;margin-top:14px}
-.bloc h2{font-size:24px}
+.bloc{padding:20px;margin-top:12px}
+.bloc h2{font-size:23px;font-stretch:112%}
+.bloc h2 .num{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;background:var(--surface2);color:var(--semi-encre);font-size:16px;font-stretch:100%;vertical-align:3px}
 .bloc p{margin:8px 0 0}
 .bloc ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.bloc li::marker{color:var(--semi-encre)}
 .regle{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6.5rem;align-items:center;gap:12px;margin-top:14px}
-.regle .nom{font-weight:700}
-.piste{position:relative;height:14px;border-radius:7px;background:var(--carte2)}
+.regle .nom{font-weight:750}
+.piste{position:relative;height:14px;border-radius:7px;background:var(--surface2)}
 .piste i{position:absolute;top:0;bottom:0;border-radius:7px}
-.regle .val{text-align:right;font:700 18px 'Space Grotesk',Inter,sans-serif}
+.regle .val{text-align:right;font:800 18px var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
 .axe{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6.5rem;gap:12px;margin-top:6px;font-size:12px;color:var(--doux)}
 .axe span:nth-child(2){display:flex;justify-content:space-between}
-label{display:block;margin-top:14px;font-weight:600}
+label{display:block;margin-top:14px;font-weight:650}
 .champ{display:flex;align-items:center;gap:8px;margin-top:6px;max-width:260px}
-.champ input{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--bord);background:var(--carte2);color:var(--texte);font:600 20px Inter,sans-serif}
-.champ input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
-.champ span{font-size:20px;font-weight:600}
+.champ input{width:100%;min-height:50px;padding:0 14px;border-radius:14px;border:1px solid var(--bord);background:var(--surface2);color:var(--texte);font:700 20px "Archivo",sans-serif}
+.champ input:focus-visible{outline:3px solid var(--semi);outline-offset:2px}
+.champ span{font-size:20px;font-weight:650}
 .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-top:14px}
-.calc div{padding:14px;border-radius:14px;background:var(--carte2)}
+.calc div{padding:14px;border-radius:16px;background:var(--surface2)}
 .calc b{display:block;font-size:14px}
-.calc strong{display:block;margin-top:4px;font:700 24px 'Space Grotesk',Inter,sans-serif}
+.calc strong{display:block;margin-top:4px;font:800 23px var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
 .calc span{font-size:13px;color:var(--doux)}
+@media (max-width:420px){.regle,.axe{grid-template-columns:6.2rem minmax(0,1fr) 5.6rem;gap:10px}}
 </style>
 <main id="v-bankroll" hidden>
-  <a class="retour" href="#">← Paris du jour</a>
-  <div class="bandeau bk"><h1>Bankroll</h1><p>La méthode de la Fiole pour rester maître de ses mises.</p></div>
+  <a class="retour" href="#"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
+  <div class="bandeau bk"><div><h1>Bankroll</h1><p>La méthode de la Fiole pour rester maître de ses mises.</p></div></div>
 
   <section class="carte bloc">
-    <h2>1. Ta bankroll, c'est quoi ?</h2>
+    <h2><span class="num">1</span>Ta bankroll, c'est quoi ?</h2>
     <p>C'est la somme que tu mets de côté uniquement pour parier. De l'argent dont tu n'as pas besoin pour vivre (loyer, courses, factures) et que tu acceptes de pouvoir perdre.</p>
   </section>
 
   <section class="carte bloc">
-    <h2>2. La règle des mises</h2>
+    <h2><span class="num">2</span>La règle des mises</h2>
     <p>Chaque mise est un pourcentage de ta bankroll, selon le niveau du pari. Plus le pari est risqué, plus la mise est petite.</p>
     <div id="bk-regles"></div>
     <div class="axe" aria-hidden="true"><span></span><span><span>0 %</span><span>5 %</span><span>10 %</span></span><span></span></div>
   </section>
 
   <section class="carte bloc">
-    <h2>3. Calcule tes mises</h2>
+    <h2><span class="num">3</span>Calcule tes mises</h2>
     <label for="bk-montant">Ma bankroll aujourd'hui</label>
     <div class="champ"><input id="bk-montant" type="number" inputmode="decimal" min="0" step="1" placeholder="100"><span>€</span></div>
     <div class="calc" id="bk-calc"></div>
@@ -212,7 +300,7 @@ label{display:block;margin-top:14px;font-weight:600}
   </section>
 
   <section class="carte bloc">
-    <h2>4. Les règles d'or</h2>
+    <h2><span class="num">4</span>Les règles d'or</h2>
     <ul>
       <li><b>Recalcule tes mises à chaque fois</b> à partir de ta bankroll du moment : quand elle baisse, tes mises baissent aussi.</li>
       <li><b>Ne cours jamais après tes pertes</b> : pas de grosse mise pour « se refaire ».</li>
@@ -229,28 +317,31 @@ label{display:block;margin-top:14px;font-weight:600}
   </section>
 </main>
 
-<main id="v-maintenance" class="accueil" hidden>
-  <div style="font-size:72px;margin-top:24px" aria-hidden="true">⚗️</div>
+<style>
+.maint .grande{position:relative;display:block;width:110px;height:110px;margin:28px auto 8px;--monte:-80px}
+.maint h1{font-size:clamp(34px,9vw,52px);margin-top:12px}
+</style>
+<main id="v-maintenance" class="accueil maint" hidden>
+  <span class="grande" aria-hidden="true"><svg class="ic" width="110" height="110"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
   <h1>Mise à jour en cours</h1>
   <p>Les paris du jour arrivent à 2h30. Reviens dans quelques minutes !</p>
 </main>
 
 <style>
 footer{border-top:1px solid var(--bord)}
-footer p{max-width:1000px;margin:0 auto;padding:16px;font-size:13px;color:var(--doux)}
+footer p{max-width:1000px;margin:0 auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font-size:13px;color:var(--doux)}
 </style>
 <footer><p>Interdit aux moins de 18 ans. Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Les cotes et les pronos sont donnés à titre indicatif : aucun résultat n'est garanti. La Fiole ne prend aucun pari.</p></footer>
 
 <script>
 {
-// ====== TABLEAU ADMIN (Google Sheets) ======
-// Le site lit les paris du jour dans ce tableau. Le tableau doit être partagé en lecture
-// (« Tous les utilisateurs disposant du lien »). Colonnes : date, niveau, competition, heure, match, pari, cote.
-const TABLEUR = { id: "" }; // désactivé : les paris sont mis à jour directement dans ce fichier chaque nuit
+// ====== TABLEAU ADMIN (désactivé) ======
+// Les paris du jour sont écrits directement plus bas, dans JOUR, chaque nuit.
+const TABLEUR = { id: "" };
 // Chaque journée La Fiole commence à 2h30 (heure de Paris). Entre 2h00 et 2h30 : écran « Mise à jour en cours ».
 const MAJ = { debut: 120, fin: 150 }; // en minutes après minuit
 
-// ====== DONNÉES DE SECOURS (si le tableau ne répond pas) ======
+// ====== PARIS DU JOUR ======
 let JOUR = {
   date: "2026-12-15",
   source: "Cotes relevées entre le 13 et le 15 décembre au matin (comparateur Wincomparator et 1xBet). Elles bougent : vérifie-les avant de jouer.",
@@ -291,12 +382,13 @@ const OFFRES = [
 const CONTACT = { lien: "" };
 
 // ====== MÉTHODE BANKROLL : % de la bankroll par pari ======
+// niveau : hauteur du liquide dans la fiole (plus c'est risqué, plus la fiole est pleine)
 const NIVEAUX = {
-  safe:   { cle: "safe",   nom: "Safe",      ancre: "safe",      couleur: "var(--safe)",   barres: 1, min: 4, max: 9 },
-  semi:   { cle: "semi",   nom: "Semi-safe", ancre: "semi-safe", couleur: "var(--semi)",   barres: 2, min: 2, max: 4 },
-  risque: { cle: "risque", nom: "Risqué",    ancre: "risque",    couleur: "var(--risque)", barres: 3, min: 1, max: 2 }
+  safe:   { cle: "safe",   nom: "Safe",      ancre: "safe",      couleur: "var(--safe)",   encre: "var(--safe-encre)",   texte: "var(--safe-txt)",   niveau: 36, min: 4, max: 9 },
+  semi:   { cle: "semi",   nom: "Semi-safe", ancre: "semi-safe", couleur: "var(--semi)",   encre: "var(--semi-encre)",   texte: "var(--semi-txt)",   niveau: 27, min: 2, max: 4 },
+  risque: { cle: "risque", nom: "Risqué",    ancre: "risque",    couleur: "var(--risque)", encre: "var(--risque-encre)", texte: "var(--risque-txt)", niveau: 20, min: 1, max: 2 }
 };
-for (const n of Object.values(NIVEAUX)) n.mise = `${n.min} à ${n.max}\u00a0%`;
+for (const n of Object.values(NIVEAUX)) n.mise = `${n.min} à ${n.max} %`;
 
 let bankroll = 0;
 try { bankroll = Number(localStorage.getItem("fiole-bankroll")) || 0; } catch (e) { bankroll = 0; }
@@ -304,7 +396,7 @@ const euros = (x) => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { minim
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cote = (n) => n.toFixed(2).replace(".", ",");
-const chance = (n) => Math.round(100 / n) + " %";
+const chance = (n) => Math.min(99, Math.round(100 / n));
 const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
 function dateLongue(iso) {
   const [a, m, j] = iso.split("-").map(Number);
@@ -312,6 +404,58 @@ function dateLongue(iso) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 let jourTexte = dateLongue(JOUR.date);
+
+// ====== Dessins : fiole dosée, drapeaux, écussons ======
+const FIOLE = "M20 8H28V17.58A14 14 0 1 1 20 17.58Z";
+let numFiole = 0;
+function fioleDose(n) {
+  const id = "d" + (++numFiole);
+  const h = n.niveau;
+  return `<svg class="ic dose" viewBox="0 0 48 48"><defs><clipPath id="${id}"><path d="${FIOLE}"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})"><rect width="48" height="48" fill="currentColor" opacity=".1"/>` +
+    `<g class="liq"><path d="M4 ${h}q5-2.6 10 0t10 0t10 0t10 0V48H4Z" fill="currentColor" opacity=".85"/>` +
+    `<circle cx="19.5" cy="40" r="1.9" fill="${n.couleur}" opacity=".6"/><circle cx="27" cy="${Math.max(h + 5, 36)}" r="1.3" fill="${n.couleur}" opacity=".6"/></g></g>` +
+    `<path d="${FIOLE}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>` +
+    `<rect x="17.5" y="5" width="13" height="3.6" rx="1.8" fill="currentColor"/></svg>`;
+}
+const DRAPEAUX = {
+  fr: '<rect width="6" height="12" fill="#0055A4"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#EF4135"/>',
+  it: '<rect width="6" height="12" fill="#009246"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#CE2B37"/>',
+  de: '<rect width="18" height="4" fill="#000"/><rect y="4" width="18" height="4" fill="#DD0000"/><rect y="8" width="18" height="4" fill="#FFCE00"/>',
+  es: '<rect width="18" height="12" fill="#AA151B"/><rect y="3" width="18" height="6" fill="#F1BF00"/>',
+  en: '<rect width="18" height="12" fill="#fff"/><rect x="7.6" width="2.8" height="12" fill="#CE1124"/><rect y="4.6" width="18" height="2.8" fill="#CE1124"/>',
+  eu: '<rect width="18" height="12" fill="#14275e"/><path d="M9 2.4l1.06 2.15 2.37.35-1.72 1.67.41 2.36L9 7.82 6.88 8.93l.41-2.36-1.72-1.67 2.37-.35z" fill="#fff"/>'
+};
+function pays(comp) {
+  const c = normaliser(comp);
+  if (/trophee des champions/.test(c)) return "fr";
+  if (/champions|europa|conference|uefa/.test(c)) return "eu";
+  if (/premier league|fa cup|anglais|carabao|community shield|angleterre/.test(c)) return "en";
+  if (/bundesliga|allemagne|dfb/.test(c)) return "de";
+  if (/liga|coupe du roi|espagne|copa del rey/.test(c)) return "es";
+  if (/serie a|itali/.test(c)) return "it";
+  if (/ligue 1|ligue 2|coupe de france|france/.test(c)) return "fr";
+  return "";
+}
+const drapeau = (comp) => {
+  const p = pays(comp);
+  return p ? `<span class="drapeau" aria-hidden="true"><svg viewBox="0 0 18 12" preserveAspectRatio="none">${DRAPEAUX[p]}</svg></span>` : "";
+};
+const PETITS_MOTS = new Set(["de", "du", "des", "la", "le", "les", "fc", "cf", "ac", "as", "sc", "afc", "club", "the", "of", "d", "l"]);
+function sigle(nom) {
+  const mots = String(nom).replace(/[’'.]/g, " ").split(/[\s-]+/).filter((m) => m && !PETITS_MOTS.has(m.toLowerCase()));
+  if (!mots.length) return "?";
+  if (mots.length === 1) return mots[0].slice(0, 3).toUpperCase();
+  return mots.slice(0, 3).map((m) => m[0]).join("").toUpperCase();
+}
+function equipes(match) {
+  const noms = String(match).split(/\s+[–—-]\s+|\s+vs\.?\s+/i);
+  if (noms.length !== 2) return `<div class="equipes"><div class="eq">${esc(match)}</div></div>`;
+  return `<div class="equipes">${noms.map((e) => `<div class="eq"><span class="ecu" aria-hidden="true">${esc(sigle(e))}</span>${esc(e.trim())}</div>`).join("")}</div>`;
+}
+function tetePari(p) {
+  return `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div>`;
+}
 
 // ====== Accueil ======
 function rendreAccueil() {
@@ -321,39 +465,44 @@ document.getElementById("boutons").innerHTML = Object.values(NIVEAUX).map((n) =>
   const liste = JOUR.paris[n.cle];
   const cotes = liste.map((p) => p.cote);
   const info = liste.length
-    ? `${pluriel(liste.length, "pari")} · ${Math.min(...cotes) === Math.max(...cotes) ? `cote ${cote(cotes[0])}` : `cotes de ${cote(Math.min(...cotes))} à ${cote(Math.max(...cotes))}`}`
+    ? `${pluriel(liste.length, "pari")}, ${Math.min(...cotes) === Math.max(...cotes) ? `cote ${cote(cotes[0])}` : `cotes de ${cote(Math.min(...cotes))} à ${cote(Math.max(...cotes))}`}`
     : "Pas de pari aujourd'hui";
-  const jauge = [1, 2, 3].map((i) => `<i class="${i <= n.barres ? "p" : ""}"></i>`).join("");
-  return `<a class="niv ${n.cle}" href="#${n.ancre}"><span class="jauge" aria-hidden="true">${jauge}</span><span><b>${n.nom}</b><small>${info}</small></span></a>`;
+  return `<a class="niv ${n.cle}" href="#${n.ancre}"><span><b>${n.nom}</b><small>${info}</small></span>${fioleDose(n)}</a>`;
 }).join("");
 const vrais = ESPACE === "public" ? vipCompte : VIP.filter((p) => !p.exemple).length;
 const prixMin = Math.min(...OFFRES.map((o) => o.prix));
 document.getElementById("vip-info").textContent = ESPACE === "public"
-  ? (vrais ? `${pluriel(vrais, "prono")} aujourd'hui · dès ${euros(prixMin)}` : `Dès ${euros(prixMin)} le match`)
+  ? (vrais ? `${pluriel(vrais, "prono")} aujourd'hui, dès ${euros(prixMin)}` : `Dès ${euros(prixMin)} le match`)
   : (vrais ? `${pluriel(vrais, "prono")} aujourd'hui` : "Les pronos maison de la Fiole");
-if (ESPACE === "public") document.getElementById("vip-cadenas").hidden = false;
+if (ESPACE === "public") document.getElementById("vip-cadenas").removeAttribute("hidden");
 }
 
 // ====== Écran d'un niveau ======
+function cartePari(p, n) {
+  return `
+    <article class="carte pari" style="--niv:${n.couleur};--niv-encre:${n.encre}">
+      ${tetePari(p)}
+      ${equipes(p.match)}
+      <div class="choix-bloc">
+        <div class="choix">${esc(p.choix)}</div>
+        <div class="cote chiffre"><span>Cote</span>${cote(p.cote)}</div>
+        <div class="proba"><span class="barre" aria-hidden="true"><i style="width:${chance(p.cote)}%"></i></span>${chance(p.cote)} % selon la cote</div>
+      </div>
+    </article>`;
+}
 function afficherNiveau(n) {
   const liste = JOUR.paris[n.cle];
   const bandeau = document.getElementById("n-bandeau");
   bandeau.style.background = n.couleur;
+  bandeau.style.color = n.texte;
   document.getElementById("n-titre").textContent = n.nom;
-  const enEuros = bankroll > 0 ? ` (${euros(bankroll * n.min / 100)} à ${euros(bankroll * n.max / 100)} sur ${euros(bankroll)})` : "";
-  document.getElementById("n-info").textContent = `${jourTexte} · ${pluriel(liste.length, "pari")} · mise conseillée : ${n.mise} de ta bankroll par pari${enEuros}`;
-  document.getElementById("n-liste").innerHTML = liste.length ? liste.map((p) => `
-    <article class="carte pari">
-      <div class="g">
-        <div class="meta">${esc(p.comp)} · ${esc(p.heure)}</div>
-        <div class="match">${esc(p.match)}</div>
-        <div class="choix" style="color:${n.couleur}">${esc(p.choix)}</div>
-      </div>
-      <div class="chiffres">
-        <div><span>Chance selon la cote</span><strong>${chance(p.cote)}</strong></div>
-        <div><span>Cote</span><div class="cote">${cote(p.cote)}</div></div>
-      </div>
-    </article>`).join("") : `<div class="carte vide">Pas de pari ${esc(n.nom)} aujourd'hui.</div>`;
+  document.getElementById("n-dose").innerHTML = fioleDose(n);
+  document.getElementById("n-quand").textContent = `${jourTexte}, ${pluriel(liste.length, "pari")}`;
+  const enEuros = bankroll > 0 ? `, soit ${euros(bankroll * n.min / 100)} à ${euros(bankroll * n.max / 100)} sur ${euros(bankroll)}` : "";
+  document.getElementById("n-info").textContent = `Mise conseillée : ${n.mise} de ta bankroll par pari${enEuros}.`;
+  document.getElementById("n-liste").innerHTML = liste.length
+    ? liste.map((p) => cartePari(p, n)).join("")
+    : `<div class="carte vide">Pas de pari ${esc(n.nom)} aujourd'hui.</div>`;
   document.getElementById("n-note").textContent = JOUR.source;
 }
 
@@ -363,22 +512,24 @@ function afficherVipPublic() {
   document.getElementById("vip-compte").textContent = vipCompte
     ? `${vipCompte} prono${vipCompte > 1 ? "s" : ""} VIP aujourd'hui, avec la cote et le niveau de confiance.`
     : "Les pronos VIP du jour arrivent bientôt.";
-  const sk = '<article class="carte prono"><div class="sk" style="width:40%"></div><div class="sk" style="width:65%"></div><div class="sk g" style="width:55%"></div><div class="bas"><div class="sk" style="width:35%"></div><div class="sk" style="width:15%"></div></div></article>';
+  const sk = '<article class="carte prono"><div class="sk" style="width:45%"></div><div class="sk g" style="width:70%"></div><div class="sk g" style="width:60%"></div><div class="sk" style="width:100%;height:56px;border-radius:16px"></div></article>';
   document.getElementById("vip-apercu").innerHTML = `<div class="liste" style="margin-top:0">${sk.repeat(Math.max(1, Math.min(vipCompte, 3)))}</div>`;
+  const mensuel = OFFRES.find((x) => x.cle === "mois");
   document.getElementById("vip-offres").innerHTML = OFFRES.map((o) => {
     let bonus = "";
+    let top = false;
     if (o.mois) {
-      const mensuel = OFFRES.find((x) => x.cle === "mois");
       const parMois = Math.round(o.prix * 100 / o.mois) / 100;
       const economie = mensuel ? Math.round((mensuel.prix * o.mois - o.prix) * 100) / 100 : 0;
-      bonus = `<small class="bonus">soit ${euros(parMois)} par mois${economie > 0 ? ` · ${euros(economie)} d'économie` : ""}</small>`;
+      top = economie > 0;
+      bonus = `<small class="bonus">Soit ${euros(parMois)} par mois${economie > 0 ? `, ${euros(economie)} d'économie` : ""}</small>`;
     }
     const bouton = /^https:\/\//.test(o.lien)
       ? `<a class="payer" href="${esc(o.lien)}">Choisir</a>`
       : /^https:\/\//.test(CONTACT.lien)
         ? `<a class="payer" href="${esc(CONTACT.lien)}">Payer par message privé</a>`
         : '<p class="payer mp">Paiement par message privé</p>';
-    return `<div class="offre"><div class="ligne"><b>${esc(o.nom)}</b><span class="prix">${euros(o.prix)}</span></div><small>${esc(o.detail)}</small>${bonus}${bouton}</div>`;
+    return `<div class="offre${top ? " top" : ""}">${top ? '<span class="badge">Le moins cher par mois</span>' : ""}<div class="ligne"><b>${esc(o.nom)}</b><span class="prix">${euros(o.prix)}</span></div><small>${esc(o.detail)}</small>${bonus}${bouton}</div>`;
   }).join("");
 }
 
@@ -392,19 +543,15 @@ function afficherVip() {
     const seg = [1, 2, 3, 4, 5].map((i) => `<i class="${i <= p.confiance ? "p" : ""}"></i>`).join("");
     return `
     <article class="carte prono">
-      <div class="haut">
-        <div>
-          ${p.exemple ? '<span class="exemple">Exemple</span>' : ""}
-          <div class="meta">${esc(p.comp)} · ${esc(p.heure)}</div>
-          <div class="match">${esc(p.match)}</div>
-          <div class="choix" style="color:var(--violet)">${esc(p.choix)}</div>
-        </div>
-        <div class="chiffres"><div><span>Cote</span><div class="cote">${cote(p.cote)}</div></div></div>
-      </div>
-      <div class="bas">
+      ${p.exemple ? '<span class="exemple">Exemple</span>' : ""}
+      ${tetePari(p)}
+      ${equipes(p.match)}
+      <div class="choix-bloc">
+        <div class="choix">${esc(p.choix)}</div>
+        <div class="cote chiffre"><span>Cote</span>${cote(p.cote)}</div>
         <div class="conf"><span>Confiance</span><span class="seg" aria-hidden="true">${seg}</span><strong>${p.confiance}/5</strong></div>
-        ${avecFlammes ? `<button class="flamme" data-prono="${esc(p.id)}" aria-pressed="false" disabled><span aria-hidden="true">🔥</span><span class="n" aria-hidden="true"></span></button>` : ""}
       </div>
+      ${avecFlammes ? `<div class="bas"><span></span><button class="flamme" data-prono="${esc(p.id)}" aria-pressed="false" disabled><span aria-hidden="true">🔥</span><span class="n" aria-hidden="true"></span></button></div>` : ""}
     </article>`;
   }).join("") : '<div class="carte vide">Pas encore de prono VIP aujourd’hui.</div>';
   document.getElementById("vip-note").textContent = VIP.some((p) => p.exemple) ? "La carte « Exemple » montre à quoi ressembleront tes pronos VIP." : "";
@@ -412,19 +559,19 @@ function afficherVip() {
 }
 
 // ====== Écran Bankroll ======
-const piste = (n, debut, fin) => `<div class="piste"><i style="left:${debut * 10}%;width:${(fin - debut) * 10}%;background:${n.couleur}"></i></div>`;
+const piste = (n, debut, fin) => `<div class="piste"><i style="left:${debut * 10}%;width:${(fin - debut) * 10}%;background:${n.encre}"></i></div>`;
 document.getElementById("bk-regles").innerHTML = Object.values(NIVEAUX).map((n) => `
-  <div class="regle"><span class="nom" style="color:${n.couleur}">${n.nom}</span>${piste(n, n.min, n.max)}<span class="val">${n.mise}</span></div>`).join("");
+  <div class="regle"><span class="nom" style="color:${n.encre}">${n.nom}</span>${piste(n, n.min, n.max)}<span class="val">${n.mise}</span></div>`).join("");
 document.getElementById("bk-serie").innerHTML = Object.values(NIVEAUX).map((n) => {
   const perte = (1 - Math.pow(1 - n.max / 100, 5)) * 100;
-  return `<div class="regle"><span class="nom" style="color:${n.couleur}">${n.nom} à ${n.max}\u00a0%</span>${piste(n, 0, perte / 4)}<span class="val">−${perte.toFixed(1).replace(".", ",")} %</span></div>`;
+  return `<div class="regle"><span class="nom" style="color:${n.encre}">${n.nom} à ${n.max} %</span>${piste(n, 0, perte / 4)}<span class="val">−${perte.toFixed(1).replace(".", ",")} %</span></div>`;
 }).join("");
 
 const champ = document.getElementById("bk-montant");
 function calculer() {
   const b = bankroll > 0 ? bankroll : 100;
   document.getElementById("bk-calc").innerHTML = Object.values(NIVEAUX).map((n) => `
-    <div><b style="color:${n.couleur}">${n.nom}</b><strong>${euros(b * n.min / 100)} à ${euros(b * n.max / 100)}</strong><span>par pari (${n.mise})</span></div>`).join("") +
+    <div><b style="color:${n.encre}">${n.nom}</b><strong>${euros(b * n.min / 100)} à ${euros(b * n.max / 100)}</strong><span>par pari (${n.mise})</span></div>`).join("") +
     (bankroll > 0 ? "" : '<p class="doux" style="grid-column:1/-1;margin:0">Exemple avec 100 €. Entre ta bankroll pour voir tes mises.</p>');
 }
 if (bankroll > 0) champ.value = String(bankroll);
@@ -446,12 +593,16 @@ function router() {
   }
   const h = location.hash.slice(1);
   const n = Object.values(NIVEAUX).find((x) => x.ancre === h);
-  document.getElementById("v-accueil").hidden = Boolean(n) || h === "vip" || h === "bankroll";
+  const accueil = !(n || h === "vip" || h === "bankroll");
+  document.getElementById("v-accueil").hidden = !accueil;
   document.getElementById("v-niveau").hidden = !n;
   document.getElementById("v-vip").hidden = h !== "vip";
   document.getElementById("v-bankroll").hidden = h !== "bankroll";
   if (n) afficherNiveau(n);
   if (h === "vip") afficherVip();
+  // L'arrivée des cartes et le remplissage des fioles ne se jouent qu'une fois.
+  if (accueil && !document.body.classList.contains("deja")) setTimeout(() => document.body.classList.add("deja"), 1700);
+  else document.body.classList.add("deja");
   window.scrollTo(0, 0);
 }
 window.addEventListener("hashchange", router);
