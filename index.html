@@ -205,6 +205,17 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .pari-tete .comp{flex:1}
 .drapeau{display:inline-flex;width:22px;height:15px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18);flex:none}
 .drapeau svg{width:100%;height:100%}
+.compte{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:background .3s ease,color .3s ease}
+.compte .pt{width:8px;height:8px;border-radius:50%;background:var(--semi-encre);flex:none}
+.compte[data-etat=bientot]{background:color-mix(in srgb,var(--potion-haut) 24%,var(--surface2))}
+.compte[data-etat=bientot] .pt{background:var(--potion-haut);animation:clignote 1.2s ease-in-out infinite}
+.compte[data-etat=direct]{background:rgba(255,107,154,.14);color:#ffc2d6}
+.compte[data-etat=direct] .pt{background:#ff6b9a;box-shadow:0 0 0 0 rgba(255,107,154,.6);animation:direct 1.4s ease-out infinite}
+.compte[data-etat=fini]{color:var(--doux)}
+.compte[data-etat=fini] .pt{background:var(--doux)}
+.pari[data-etat=fini] > :not(.compte),.prono[data-etat=fini] > :not(.compte){opacity:.5}
+@keyframes clignote{50%{opacity:.35}}
+@keyframes direct{70%{box-shadow:0 0 0 7px rgba(255,107,154,0)}100%{box-shadow:0 0 0 0 rgba(255,107,154,0)}}
 .heure{padding:3px 9px;border-radius:999px;background:var(--surface2);color:var(--texte);font-weight:700;font-variant-numeric:tabular-nums}
 .equipes{display:flex;flex-direction:column;gap:8px}
 .eq{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;line-height:1.2}
@@ -878,9 +889,54 @@ function equipes(match, extra) {
   if (noms.length !== 2) return `<div class="equipes"><div class="eq">${esc(match)}</div></div>`;
   return `<div class="equipes">${noms.map((e) => `<div class="eq">${ecusson(e.trim(), extra)}${esc(e.trim())}</div>`).join("")}</div>`;
 }
-function tetePari(p) {
-  return `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div>`;
+function tetePari(p, date) {
+  const t = coupEnvoi(date, p.heure);
+  return `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div>` +
+    (t ? `<div class="compte" data-coup="${t}"><span class="pt" aria-hidden="true"></span><span class="t"></span></div>` : "");
 }
+
+// ====== Compte à rebours avant le coup d'envoi ======
+// Les heures sont celles de Paris : on compare l'heure « affichée » à Paris, sans fuseau.
+function horlogeParis() {
+  const x = {};
+  for (const p of new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date())) x[p.type] = p.value;
+  return Date.UTC(+x.year, +x.month - 1, +x.day, +x.hour, +x.minute, +x.second);
+}
+function coupEnvoi(date, heure) {
+  const [a, m, j] = String(date || "").split("-").map(Number);
+  const [h, mi] = String(heure || "").split(":").map(Number);
+  if (!a || !m || !j || isNaN(h)) return 0;
+  return Date.UTC(a, m - 1, j + (h < 6 ? 1 : 0), h, mi || 0); // avant 6h : la nuit suivante
+}
+const DUREE_MATCH = 115 * 60000;
+function etatMatch(t, maintenant) {
+  const reste = t - maintenant;
+  if (reste > 0) return reste < 30 * 60000 ? "bientot" : "avant";
+  return -reste < DUREE_MATCH ? "direct" : "fini";
+}
+function texteCompte(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), mn = Math.floor((s % 3600) / 60), sec = s % 60;
+  if (h >= 1) return `${h}\u00a0h ${String(mn).padStart(2, "0")}\u00a0min`;
+  return `${mn}\u00a0min ${String(sec).padStart(2, "0")}\u00a0s`;
+}
+function majComptes() {
+  const els = document.querySelectorAll("[data-coup]");
+  if (!els.length) return;
+  const maintenant = horlogeParis();
+  els.forEach((el) => {
+    const t = Number(el.dataset.coup);
+    const etat = etatMatch(t, maintenant);
+    const txt = etat === "direct" ? "Match en cours" : etat === "fini" ? "Match terminé" : `Coup d'envoi dans ${texteCompte(t - maintenant)}`;
+    if (el.dataset.etat !== etat) {
+      el.dataset.etat = etat;
+      const carte = el.closest(".pari, .prono");
+      if (carte) carte.dataset.etat = etat;
+    }
+    const zone = el.querySelector(".t");
+    if (zone.textContent !== txt) zone.textContent = txt;
+  });
+}
+setInterval(majComptes, 1000);
 
 // ====== Promo ======
 function promoEnCours() {
@@ -931,7 +987,7 @@ if (ESPACE === "public") document.getElementById("vip-cadenas").removeAttribute(
 function cartePari(p, n) {
   return `
     <article class="carte pari" style="--niv:${n.couleur};--niv-encre:${n.encre}">
-      ${tetePari(p)}
+      ${tetePari(p, JOUR.date)}
       ${equipes(p.match, p.couleurs)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
@@ -950,11 +1006,14 @@ function afficherNiveau(n) {
   document.getElementById("n-quand").textContent = `${jourTexte}, ${pluriel(liste.length, "pari")}`;
   const enEuros = bankroll > 0 ? `, soit ${euros(bankroll * n.min / 100)} à ${euros(bankroll * n.max / 100)} sur ${euros(bankroll)}` : "";
   document.getElementById("n-info").textContent = `Mise conseillée : ${n.mise} de ta bankroll par pari${enEuros}.`;
+  const maintenant = horlogeParis();
+  const fini = (p) => (etatMatch(coupEnvoi(JOUR.date, p.heure), maintenant) === "fini" ? 1 : 0);
   document.getElementById("n-liste").innerHTML = liste.length
-    ? liste.map((p) => cartePari(p, n)).join("")
+    ? [...liste].sort((a, b) => fini(a) - fini(b)).map((p) => cartePari(p, n)).join("")
     : `<div class="carte vide">Pas de pari ${esc(n.nom)} aujourd'hui.</div>`;
   document.getElementById("n-note").textContent = JOUR.source;
   compter(document.getElementById("n-liste"));
+  majComptes();
 }
 
 // Les cotes défilent de 1,00 jusqu'à leur valeur à l'ouverture d'un écran.
@@ -1015,7 +1074,7 @@ function afficherVip() {
     return `
     <article class="carte prono">
       ${p.exemple ? '<span class="exemple">Exemple</span>' : ""}
-      ${tetePari(p)}
+      ${tetePari(p, p.date || (String(p.id).match(/^\d{4}-\d{2}-\d{2}/) || [JOUR.date])[0])}
       ${equipes(p.match, p.couleurs)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
@@ -1028,6 +1087,7 @@ function afficherVip() {
   document.getElementById("vip-note").textContent = VIP.some((p) => p.exemple) ? "La carte « Exemple » montre à quoi ressembleront tes pronos VIP." : "";
   majFlammes();
   compter(zone);
+  majComptes();
 }
 
 // ====== Écran Bankroll ======
