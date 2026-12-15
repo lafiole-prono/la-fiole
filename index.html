@@ -43,7 +43,24 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .ic{display:block;flex:none}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--texte);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Glissement entre les écrans (navigateurs récents) */
+.tete{view-transition-name:tete}
+.promo{view-transition-name:promo}
+.vt main:not([hidden]){animation:none}
+::view-transition-old(root){animation:.26s cubic-bezier(.4,0,.6,1) both vt-sort-g}
+::view-transition-new(root){animation:.42s cubic-bezier(.2,.8,.2,1) both vt-entre-d}
+html[data-sens=arriere]::view-transition-old(root){animation-name:vt-sort-d}
+html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
+@keyframes vt-sort-g{to{opacity:0;transform:translateX(-18%) scale(.96)}}
+@keyframes vt-entre-d{from{opacity:0;transform:translateX(28%)}}
+@keyframes vt-sort-d{to{opacity:0;transform:translateX(18%) scale(.96)}}
+@keyframes vt-entre-g{from{opacity:0;transform:translateX(-28%)}}
+/* Onde quand on touche un bouton */
+.onde{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:onde .6s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}
+@keyframes onde{to{transform:scale(1);opacity:0}}
+@keyframes arrivee{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes barre{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -85,6 +102,20 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 </div></header>
 
 <style>
+.promo{position:relative;display:block;overflow:hidden;background:linear-gradient(90deg,#6428ee,#b54cf6 50%,#6428ee);background-size:200% 100%;animation:promo-fond 6s linear infinite;color:#fff;text-decoration:none;white-space:nowrap;font-size:15px;font-weight:700}
+.promo .defile{display:flex;width:max-content;animation:defile 24s linear infinite}
+.promo:hover .defile,.promo:focus-visible .defile{animation-play-state:paused}
+.promo .item{display:inline-flex;align-items:center;gap:8px;padding:11px 0}
+.promo .item .pc{padding:2px 9px;border-radius:999px;background:#fff;color:#4a17c4;font-weight:800}
+.promo .item s{opacity:.75;font-weight:600}
+.promo .sep{display:inline-flex;align-items:center;padding:0 22px}.promo .sep i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.6}
+.promo:focus-visible{outline-offset:-3px}
+@keyframes defile{to{transform:translateX(-50%)}}
+@keyframes promo-fond{to{background-position:-200% 0}}
+</style>
+<a class="promo" id="promo" href="#vip" hidden><span class="defile" id="promo-defile" aria-hidden="true"></span></a>
+
+<style>
 .accueil{text-align:center}
 .date{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--doux);font-size:14px;font-weight:600}
 .date::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--potion-haut);box-shadow:0 0 10px var(--potion-haut)}
@@ -105,17 +136,23 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .boutons .niv{animation:arrivee .5s cubic-bezier(.2,.7,.3,1) both}
 .boutons .niv:nth-child(2){animation-delay:.08s}.boutons .niv:nth-child(3){animation-delay:.16s}
 .dose .liq{animation:remplir 1s cubic-bezier(.3,.6,.2,1) both}
+.dose .vague{animation:vague 2.8s linear infinite}
+.niv:nth-child(2) .vague{animation-duration:2.2s}.niv:nth-child(3) .vague{animation-duration:1.6s}
+@keyframes vague{to{transform:translateX(10px)}}
 .boutons .niv:nth-child(1) .liq{animation-delay:.3s}.boutons .niv:nth-child(2) .liq{animation-delay:.4s}.boutons .niv:nth-child(3) .liq{animation-delay:.5s}
 .deja .boutons .niv,.deja .boutons .liq{animation:none}
-@keyframes arrivee{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes remplir{from{transform:translateY(30px)}to{transform:none}}
 
-.vipbtn{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:20px 18px 20px 22px;border-radius:24px;color:#fff;text-decoration:none;text-align:left;border:2px solid transparent;
+.vipbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:20px 18px 20px 22px;border-radius:24px;color:#fff;text-decoration:none;text-align:left;border:2px solid transparent;
   background:linear-gradient(160deg,#2a1747,#150d24 70%) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 35%,#5b22e2 65%,#f0a6ff) border-box;
   box-shadow:0 18px 40px -22px #b46bff;transition:transform .14s ease,filter .14s ease}
 .vipbtn b{display:flex;align-items:center;gap:10px;font:800 36px/1 var(--titre);font-stretch:118%;letter-spacing:-0.02em}
 .vipbtn b svg{width:24px;height:24px;color:#e9c6ff}
 .vipbtn small{display:block;margin-top:8px;font-size:15px;font-weight:600;color:#e6dcfa}
+.vipbtn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-160%) skewX(-14deg);animation:reflet 5s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes reflet{0%{transform:translateX(-160%) skewX(-14deg)}30%,100%{transform:translateX(360%) skewX(-14deg)}}
+.pastille{padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut));color:#fff;font:800 14px/1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:0;animation:pouls 2.4s ease-in-out infinite}
+@keyframes pouls{50%{transform:scale(1.08)}}
 .vipbtn .grande{position:relative;width:70px;height:70px}
 .bulles{position:absolute;inset:0;pointer-events:none}
 .grande{--monte:-48px}
@@ -123,7 +160,7 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .bulles i:nth-child(1){left:45%}.bulles i:nth-child(2){left:53%;width:4px;height:4px;animation-delay:1s}.bulles i:nth-child(3){left:48%;width:3px;height:3px;animation-delay:2s}
 @keyframes bulle{0%{transform:translateY(0);opacity:0}15%{opacity:.8}75%{opacity:.45}100%{transform:translateY(var(--monte));opacity:0}}
 
-.bkbtn{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:18px 18px 18px 22px;border-radius:24px;background:var(--surface);border:1px solid var(--bord);color:var(--texte);text-decoration:none;text-align:left;transition:transform .14s ease,filter .14s ease}
+.bkbtn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px;padding:18px 18px 18px 22px;border-radius:24px;background:var(--surface);border:1px solid var(--bord);color:var(--texte);text-decoration:none;text-align:left;transition:transform .14s ease,filter .14s ease}
 .bkbtn b{display:block;font:800 26px/1.05 var(--titre);font-stretch:118%;letter-spacing:-0.02em}
 .bkbtn small{display:block;margin-top:6px;font-size:15px;color:var(--doux)}
 .rond{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface2);color:var(--semi-encre);flex:none}
@@ -135,7 +172,7 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
   <p>Choisis ton niveau de risque.</p>
   <nav class="boutons" aria-label="Niveaux de risque" id="boutons"></nav>
   <a class="vipbtn" href="#vip">
-    <span><b>VIP <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
+    <span><b>VIP <svg class="ic" id="vip-cadenas" hidden role="img" aria-label="verrouillé"><use href="#cadenas"/></svg><span class="pastille" id="vip-promo" hidden></span></b><small id="vip-info">Les pronos maison de la Fiole</small></span>
     <span class="grande" aria-hidden="true"><svg class="ic" width="70" height="70"><use href="#logo"/></svg><span class="bulles"><i></i><i></i><i></i></span></span>
   </a>
   <a class="bkbtn" href="#bankroll">
@@ -145,7 +182,7 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 </main>
 
 <style>
-.retour{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-6px;padding-right:8px;color:var(--doux);text-decoration:none;font-weight:650}
+.retour{position:relative;overflow:hidden;border-radius:12px;display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-left:-6px;padding-right:8px;color:var(--doux);text-decoration:none;font-weight:650}
 .retour svg{width:22px;height:22px}
 .bandeau{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;margin-top:6px;padding:22px 20px 22px 24px;border-radius:24px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 .bandeau h1{font-size:clamp(42px,11vw,64px)}
@@ -153,6 +190,8 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .bandeau p{margin:4px 0 0;font-weight:600;line-height:1.4}
 .bandeau .dose{width:72px;height:72px}
 .liste{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.liste > *{animation:arrivee .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:.12s}
+.liste > :nth-child(2){animation-delay:.19s}.liste > :nth-child(3){animation-delay:.26s}.liste > :nth-child(4){animation-delay:.33s}.liste > :nth-child(5){animation-delay:.4s}.liste > :nth-child(n+6){animation-delay:.47s}
 .pari{padding:16px 16px 16px;display:flex;flex-direction:column;gap:14px}
 .pari-tete{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--doux);font-weight:600}
 .pari-tete .comp{flex:1}
@@ -168,9 +207,10 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .choix-bloc .cote span{display:block;margin-bottom:4px;font:600 12px/1 "Archivo",sans-serif;font-stretch:100%;letter-spacing:0;color:var(--doux)}
 .proba{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--doux)}
 .proba .barre{flex:1;max-width:160px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
-.proba .barre i{display:block;height:100%;border-radius:3px;background:var(--niv-encre)}
+.proba .barre i{display:block;height:100%;border-radius:3px;background:var(--niv-encre);transform-origin:left;animation:barre .9s .4s cubic-bezier(.2,.7,.3,1) both}
+.choix-bloc .cote b{font:inherit}
 .note{margin:16px 0 0;font-size:13px;color:var(--doux)}
-.lien-mise{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;background:var(--surface2);color:var(--texte);text-decoration:none;font-weight:650;font-size:15px}
+.lien-mise{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:0 16px;border-radius:999px;background:var(--surface2);color:var(--texte);text-decoration:none;font-weight:650;font-size:15px}
 .lien-mise svg{width:16px;height:16px;color:var(--semi-encre)}
 </style>
 <main id="v-niveau" hidden>
@@ -193,7 +233,7 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .conf .seg{display:flex;gap:4px}.conf .seg i{width:18px;height:8px;border-radius:4px;background:var(--surface2)}.conf .seg i.p{background:linear-gradient(90deg,var(--potion-bas),var(--potion-haut))}
 .conf strong{color:var(--texte)}
 .bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-.flamme{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord);background:var(--surface2);color:var(--texte);font:650 16px "Archivo",sans-serif;cursor:pointer;transition:transform .12s ease}
+.flamme{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bord);background:var(--surface2);color:var(--texte);font:650 16px "Archivo",sans-serif;cursor:pointer;transition:transform .12s ease}
 .flamme:active{transform:scale(.94)}
 .flamme[aria-pressed=true]{background:#3a1a2c;border-color:#ff8fc8;color:#ffc2e2}
 .flamme:disabled{cursor:default;opacity:.7}
@@ -218,6 +258,8 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .offre .prix{font:800 27px/1 var(--titre);font-stretch:110%;white-space:nowrap;font-variant-numeric:tabular-nums}
 .offre small{color:var(--doux);font-size:14px}
 .offre .bonus{color:#e0bfff;font-weight:650}
+.offre .prix s{margin-right:8px;font-size:17px;font-weight:600;color:var(--doux);font-stretch:100%}
+.offre.promo-on{border:2px solid transparent;background:linear-gradient(var(--surface2),var(--surface2)) padding-box,linear-gradient(120deg,#f4b3ff,#a46bff 45%,#5b22e2) border-box}
 .payer{display:flex;align-items:center;justify-content:center;min-height:46px;margin:4px 0 0;border-radius:14px;border:0;background:linear-gradient(90deg,var(--potion-bas),#a54ff7);color:#fff;font:700 16px "Archivo",sans-serif;text-decoration:none;cursor:pointer}
 .payer.mp{background:transparent;border:1.5px solid var(--bord);color:var(--texte);cursor:default}
 </style>
@@ -259,7 +301,7 @@ main:not([hidden]){animation:vue .3s cubic-bezier(.2,.7,.3,1)}
 .regle{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6.5rem;align-items:center;gap:12px;margin-top:14px}
 .regle .nom{font-weight:750}
 .piste{position:relative;height:14px;border-radius:7px;background:var(--surface2)}
-.piste i{position:absolute;top:0;bottom:0;border-radius:7px}
+.piste i{position:absolute;top:0;bottom:0;border-radius:7px;transform-origin:left;animation:barre .9s .25s cubic-bezier(.2,.7,.3,1) both}
 .regle .val{text-align:right;font:800 18px var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
 .axe{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 6.5rem;gap:12px;margin-top:6px;font-size:12px;color:var(--doux)}
 .axe span:nth-child(2){display:flex;justify-content:space-between}
@@ -381,6 +423,11 @@ const OFFRES = [
 // Paiement par message privé : mets le lien de ton compte (Instagram, Snap, Telegram…) pour que le bouton ouvre la conversation.
 const CONTACT = { lien: "" };
 
+// ====== PROMO (bandeau qui défile) ======
+// Réduction sur une offre VIP. Elle s'arrête toute seule après la date de fin (incluse).
+// Pour la couper avant : actif: false.
+const PROMO = { actif: true, nom: "Promo des fêtes", offre: "mois", reduction: 25, fin: "2027-01-01" };
+
 // ====== MÉTHODE BANKROLL : % de la bankroll par pari ======
 // niveau : hauteur du liquide dans la fiole (plus c'est risqué, plus la fiole est pleine)
 const NIVEAUX = {
@@ -413,7 +460,7 @@ function fioleDose(n) {
   const h = n.niveau;
   return `<svg class="ic dose" viewBox="0 0 48 48"><defs><clipPath id="${id}"><path d="${FIOLE}"/></clipPath></defs>` +
     `<g clip-path="url(#${id})"><rect width="48" height="48" fill="currentColor" opacity=".1"/>` +
-    `<g class="liq"><path d="M4 ${h}q5-2.6 10 0t10 0t10 0t10 0V48H4Z" fill="currentColor" opacity=".85"/>` +
+    `<g class="liq"><path class="vague" d="M-16 ${h}q5-2.6 10 0t10 0t10 0t10 0t10 0t10 0t10 0V48H-16Z" fill="currentColor" opacity=".85"/>` +
     `<circle cx="19.5" cy="40" r="1.9" fill="${n.couleur}" opacity=".6"/><circle cx="27" cy="${Math.max(h + 5, 36)}" r="1.3" fill="${n.couleur}" opacity=".6"/></g></g>` +
     `<path d="${FIOLE}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>` +
     `<rect x="17.5" y="5" width="13" height="3.6" rx="1.8" fill="currentColor"/></svg>`;
@@ -457,8 +504,31 @@ function tetePari(p) {
   return `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div>`;
 }
 
+// ====== Promo ======
+function promoEnCours() {
+  if (!PROMO.actif || ESPACE !== "public" || journee() > PROMO.fin) return null;
+  const o = OFFRES.find((x) => x.cle === PROMO.offre);
+  return o ? { offre: o, prix: Math.round(o.prix * (100 - PROMO.reduction)) / 100 } : null;
+}
+const prixDe = (o, promo) => (promo && promo.offre === o ? promo.prix : o.prix);
+function rendrePromo() {
+  const promo = promoEnCours();
+  const bandeau = document.getElementById("promo");
+  const pastille = document.getElementById("vip-promo");
+  bandeau.hidden = !promo;
+  pastille.hidden = !promo;
+  if (!promo) return;
+  const quoi = promo.offre.cle === "mois" ? "l'abonnement VIP 1 mois" : "l'offre VIP " + promo.offre.nom;
+  bandeau.setAttribute("aria-label", `${PROMO.nom} : moins ${PROMO.reduction} % sur ${quoi}, ${euros(promo.prix)} au lieu de ${euros(promo.offre.prix)}. Voir les offres VIP.`);
+  pastille.textContent = `−${PROMO.reduction}\u00a0%`;
+  const item = `<span class="item">🎁 ${esc(PROMO.nom)} <span class="pc">−${PROMO.reduction}\u00a0%</span> sur ${esc(quoi)} : <s>${euros(promo.offre.prix)}</s> ${euros(promo.prix)}</span><span class="sep"><i></i></span>`;
+  const moitie = item.repeat(3);
+  document.getElementById("promo-defile").innerHTML = moitie + moitie;
+}
+
 // ====== Accueil ======
 function rendreAccueil() {
+rendrePromo();
 jourTexte = dateLongue(JOUR.date);
 document.getElementById("date").textContent = jourTexte;
 document.getElementById("boutons").innerHTML = Object.values(NIVEAUX).map((n) => {
@@ -485,7 +555,7 @@ function cartePari(p, n) {
       ${equipes(p.match)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
-        <div class="cote chiffre"><span>Cote</span>${cote(p.cote)}</div>
+        <div class="cote chiffre"><span>Cote</span><b data-cote="${p.cote}">${cote(p.cote)}</b></div>
         <div class="proba"><span class="barre" aria-hidden="true"><i style="width:${chance(p.cote)}%"></i></span>${chance(p.cote)} % selon la cote</div>
       </div>
     </article>`;
@@ -504,6 +574,22 @@ function afficherNiveau(n) {
     ? liste.map((p) => cartePari(p, n)).join("")
     : `<div class="carte vide">Pas de pari ${esc(n.nom)} aujourd'hui.</div>`;
   document.getElementById("n-note").textContent = JOUR.source;
+  compter(document.getElementById("n-liste"));
+}
+
+// Les cotes défilent de 1,00 jusqu'à leur valeur à l'ouverture d'un écran.
+const mouvementReduit = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function compter(zone) {
+  if (mouvementReduit()) return;
+  const els = [...zone.querySelectorAll("[data-cote]")];
+  const debut = performance.now() + 250;
+  const pas = (t) => {
+    const x = Math.min(1, Math.max(0, (t - debut) / 750));
+    const e = 1 - Math.pow(1 - x, 3);
+    for (const el of els) el.textContent = cote(1 + (Number(el.dataset.cote) - 1) * e);
+    if (x < 1) requestAnimationFrame(pas);
+  };
+  requestAnimationFrame(pas);
 }
 
 // ====== Écran VIP ======
@@ -515,21 +601,26 @@ function afficherVipPublic() {
   const sk = '<article class="carte prono"><div class="sk" style="width:45%"></div><div class="sk g" style="width:70%"></div><div class="sk g" style="width:60%"></div><div class="sk" style="width:100%;height:56px;border-radius:16px"></div></article>';
   document.getElementById("vip-apercu").innerHTML = `<div class="liste" style="margin-top:0">${sk.repeat(Math.max(1, Math.min(vipCompte, 3)))}</div>`;
   const mensuel = OFFRES.find((x) => x.cle === "mois");
+  const promo = promoEnCours();
   document.getElementById("vip-offres").innerHTML = OFFRES.map((o) => {
     let bonus = "";
     let top = false;
+    const enPromo = Boolean(promo && promo.offre === o);
     if (o.mois) {
-      const parMois = Math.round(o.prix * 100 / o.mois) / 100;
-      const economie = mensuel ? Math.round((mensuel.prix * o.mois - o.prix) * 100) / 100 : 0;
+      const parMois = Math.round(prixDe(o, promo) * 100 / o.mois) / 100;
+      const economie = mensuel ? Math.round((prixDe(mensuel, promo) * o.mois - prixDe(o, promo)) * 100) / 100 : 0;
       top = economie > 0;
       bonus = `<small class="bonus">Soit ${euros(parMois)} par mois${economie > 0 ? `, ${euros(economie)} d'économie` : ""}</small>`;
     }
+    if (enPromo) bonus = `<small class="bonus">${esc(PROMO.nom)} : ${euros(promo.offre.prix - promo.prix)} de moins</small>`;
     const bouton = /^https:\/\//.test(o.lien)
       ? `<a class="payer" href="${esc(o.lien)}">Choisir</a>`
       : /^https:\/\//.test(CONTACT.lien)
         ? `<a class="payer" href="${esc(CONTACT.lien)}">Payer par message privé</a>`
         : '<p class="payer mp">Paiement par message privé</p>';
-    return `<div class="offre${top ? " top" : ""}">${top ? '<span class="badge">Le moins cher par mois</span>' : ""}<div class="ligne"><b>${esc(o.nom)}</b><span class="prix">${euros(o.prix)}</span></div><small>${esc(o.detail)}</small>${bonus}${bouton}</div>`;
+    const badge = enPromo ? `<span class="badge">${esc(PROMO.nom)} −${PROMO.reduction}\u00a0%</span>` : top ? '<span class="badge">Le moins cher par mois</span>' : "";
+    const prix = enPromo ? `<s>${euros(o.prix)}</s>${euros(promo.prix)}` : euros(o.prix);
+    return `<div class="offre${enPromo ? " promo-on" : top ? " top" : ""}">${badge}<div class="ligne"><b>${esc(o.nom)}</b><span class="prix">${prix}</span></div><small>${esc(o.detail)}</small>${bonus}${bouton}</div>`;
   }).join("");
 }
 
@@ -548,7 +639,7 @@ function afficherVip() {
       ${equipes(p.match)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
-        <div class="cote chiffre"><span>Cote</span>${cote(p.cote)}</div>
+        <div class="cote chiffre"><span>Cote</span><b data-cote="${p.cote}">${cote(p.cote)}</b></div>
         <div class="conf"><span>Confiance</span><span class="seg" aria-hidden="true">${seg}</span><strong>${p.confiance}/5</strong></div>
       </div>
       ${avecFlammes ? `<div class="bas"><span></span><button class="flamme" data-prono="${esc(p.id)}" aria-pressed="false" disabled><span aria-hidden="true">🔥</span><span class="n" aria-hidden="true"></span></button></div>` : ""}
@@ -556,6 +647,7 @@ function afficherVip() {
   }).join("") : '<div class="carte vide">Pas encore de prono VIP aujourd’hui.</div>';
   document.getElementById("vip-note").textContent = VIP.some((p) => p.exemple) ? "La carte « Exemple » montre à quoi ressembleront tes pronos VIP." : "";
   majFlammes();
+  compter(zone);
 }
 
 // ====== Écran Bankroll ======
@@ -605,7 +697,39 @@ function router() {
   else document.body.classList.add("deja");
   window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", router);
+// Glissement vers la droite quand on entre dans un écran, vers la gauche quand on revient.
+if (document.startViewTransition) document.documentElement.classList.add("vt");
+window.addEventListener("hashchange", () => {
+  const sens = location.hash.slice(1) ? "avant" : "arriere";
+  if (document.startViewTransition && !mouvementReduit()) {
+    document.documentElement.dataset.sens = sens;
+    document.startViewTransition(router);
+  } else router();
+});
+// Onde à l'endroit où on touche.
+document.addEventListener("pointerdown", (e) => {
+  const el = e.target.closest(".niv,.vipbtn,.bkbtn,.lien-mise,.flamme,.promo,.retour");
+  if (!el || mouvementReduit()) return;
+  const r = el.getBoundingClientRect();
+  const d = Math.max(r.width, r.height) * 2.2;
+  const o = document.createElement("span");
+  o.className = "onde";
+  o.setAttribute("aria-hidden", "true");
+  o.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  el.appendChild(o);
+  setTimeout(() => o.remove(), 700);
+});
+// Un court instant avant de changer d'écran, pour voir l'appui.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const cible = a.getAttribute("href");
+  setTimeout(() => {
+    if (cible === "#") { if (location.hash) location.hash = ""; }
+    else if (location.hash !== cible) location.hash = cible;
+  }, mouvementReduit() ? 0 : 140);
+});
 
 // ====== Réactions 🔥 (partagées entre les visiteurs qui y ont accès) ======
 const fl = { db: null, moi: null, peut: false, pret: false, compte: {}, miens: {}, enCours: false };
