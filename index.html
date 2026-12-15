@@ -55,6 +55,10 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 @keyframes vt-entre-d{from{opacity:0;transform:translateX(28%)}}
 @keyframes vt-sort-d{to{opacity:0;transform:translateX(18%) scale(.96)}}
 @keyframes vt-entre-g{from{opacity:0;transform:translateX(-28%)}}
+/* Bulles qui montent en fond, très légères */
+.fond-bulles{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;view-transition-name:fond}
+.fond-bulles i{position:absolute;bottom:-24px;border-radius:50%;border:1px solid rgba(200,165,255,.5);background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0 12%,rgba(180,130,255,.16) 30%,rgba(180,130,255,.05) 75%);box-shadow:0 0 8px rgba(180,120,255,.18);opacity:0;will-change:transform;animation:monte linear infinite}
+@keyframes monte{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:var(--o)}50%{transform:translate3d(var(--dx),-55vh,0)}88%{opacity:var(--o)}100%{transform:translate3d(0,-112vh,0);opacity:0}}
 /* Onde quand on touche un bouton */
 .onde{position:absolute;border-radius:50%;background:currentColor;opacity:.25;transform:scale(0);animation:onde .6s cubic-bezier(.2,.7,.3,1) forwards;pointer-events:none}
 @keyframes onde{to{transform:scale(1);opacity:0}}
@@ -328,7 +332,7 @@ label{display:block;margin-top:14px;font-weight:650}
   <div class="bandeau bk"><div><h1>Bankroll</h1><p>La méthode de la Fiole pour rester maître de ses mises.</p></div></div>
 
   <section class="carte bloc">
-    <h2><span class="num">1</span>Ta bankroll, c'est quoi ?</h2>
+    <h2><span class="num">1</span>Ta bankroll, c'est quoi&nbsp;?</h2>
     <p>C'est la somme que tu mets de côté uniquement pour parier. De l'argent dont tu n'as pas besoin pour vivre (loyer, courses, factures) et que tu acceptes de pouvoir perdre.</p>
   </section>
 
@@ -1239,6 +1243,21 @@ document.addEventListener("pointerdown", (e) => {
   el.appendChild(o);
   setTimeout(() => o.remove(), 700);
 });
+// Bulles en fond : peu nombreuses, lentes et transparentes.
+if (!mouvementReduit()) {
+  const fond = document.createElement("div");
+  fond.className = "fond-bulles";
+  fond.setAttribute("aria-hidden", "true");
+  const nombre = window.innerWidth > 700 ? 20 : 13;
+  for (let i = 0; i < nombre; i++) {
+    const b = document.createElement("i");
+    const taille = 5 + Math.random() * 12;
+    const duree = 16 + Math.random() * 16;
+    b.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${taille.toFixed(1)}px;height:${taille.toFixed(1)}px;animation-duration:${duree.toFixed(1)}s;animation-delay:${(-Math.random() * duree).toFixed(1)}s;--dx:${Math.round(Math.random() * 36 - 18)}px;--o:${(0.3 + Math.random() * 0.35).toFixed(2)}`;
+    fond.appendChild(b);
+  }
+  document.body.prepend(fond);
+}
 // Un court instant avant de changer d'écran, pour voir l'appui.
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
