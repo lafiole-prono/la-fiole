@@ -325,7 +325,6 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
         <b>Réservé aux membres&nbsp;VIP</b>
         <p id="vip-compte"></p>
       </div>
-      <div id="vip-apercu" aria-hidden="true"></div>
     </div>
     <aside class="carte offres" aria-labelledby="offres-titre">
       <h2 id="offres-titre">Rejoindre le VIP</h2>
@@ -1069,8 +1068,6 @@ function afficherVipPublic() {
   document.getElementById("vip-compte").textContent = vipCompte
     ? `${vipCompte} prono${vipCompte > 1 ? "s" : ""} VIP aujourd'hui, avec la cote et le niveau de confiance.`
     : "Les pronos VIP du jour arrivent bientôt.";
-  const sk = '<article class="carte prono"><div class="sk" style="width:45%"></div><div class="sk g" style="width:70%"></div><div class="sk g" style="width:60%"></div><div class="sk" style="width:100%;height:56px;border-radius:16px"></div></article>';
-  document.getElementById("vip-apercu").innerHTML = `<div class="liste" style="margin-top:0">${sk.repeat(Math.max(1, Math.min(vipCompte, 3)))}</div>`;
   const mensuel = OFFRES.find((x) => x.cle === "mois");
   const promo = promoEnCours();
   document.getElementById("vip-offres").innerHTML = OFFRES.map((o) => {
