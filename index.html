@@ -201,6 +201,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .equipes{display:flex;flex-direction:column;gap:8px}
 .eq{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;line-height:1.2}
 .ecu{display:grid;place-items:center;width:34px;height:38px;flex:none;font:800 11px/1 var(--titre);font-stretch:100%;letter-spacing:.02em;color:var(--texte);background:#33284d;clip-path:path("M17 0L34 5V19C34 29 26 35 17 38C8 35 0 29 0 19V5Z")}
+.ecu-c{display:block;width:34px;height:38px;flex:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .choix-bloc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--niv) 14%,var(--surface))}
 .choix-bloc .choix{font-size:18px;font-weight:750;line-height:1.25;color:var(--texte)}
 .choix-bloc .cote{grid-row:span 2;text-align:right;font:800 34px/1 var(--titre);font-stretch:110%;letter-spacing:-0.02em;color:var(--niv-encre);font-variant-numeric:tabular-nums}
@@ -495,10 +496,253 @@ function sigle(nom) {
   if (mots.length === 1) return mots[0].slice(0, 3).toUpperCase();
   return mots.slice(0, 3).map((m) => m[0]).join("").toUpperCase();
 }
-function equipes(match) {
+// ====== COULEURS DES CLUBS (écussons) ======
+// [noms possibles séparés par |, couleur 1, couleur 2, motif]
+// motif : (rien) = 2 moitiés, "rayures" verticales, "cerceaux" horizontaux, "diagonale", "bande" en écharpe, "centre" = bande au milieu.
+// Club absent de la liste : l'écusson affiche ses initiales (ou les couleurs données dans le pari, champ couleurs).
+const COULEURS = [
+  // Angleterre
+  ["arsenal", "#EF0107", "#FFFFFF"],
+  ["aston villa|villa", "#670E36", "#95BFE5"],
+  ["bournemouth", "#DA291C", "#000000", "rayures"],
+  ["brentford", "#E30613", "#FFFFFF", "rayures"],
+  ["brighton|brighton hove albion", "#0057B8", "#FFFFFF", "rayures"],
+  ["burnley", "#6C1D45", "#99D6EA"],
+  ["chelsea", "#034694", "#FFFFFF"],
+  ["crystal palace", "#C4122E", "#1B458F", "rayures"],
+  ["everton", "#003399", "#FFFFFF"],
+  ["fulham", "#FFFFFF", "#000000"],
+  ["leeds|leeds united", "#FFFFFF", "#1D428A"],
+  ["liverpool", "#C8102E", "#FFFFFF"],
+  ["manchester city|man city", "#6CABDD", "#FFFFFF"],
+  ["manchester united|man united|man utd|manchester utd", "#DA291C", "#000000"],
+  ["newcastle|newcastle united", "#241F20", "#FFFFFF", "rayures"],
+  ["nottingham forest|nottingham", "#DD0000", "#FFFFFF"],
+  ["sunderland", "#EB172B", "#FFFFFF", "rayures"],
+  ["tottenham|tottenham hotspur|spurs", "#FFFFFF", "#132257"],
+  ["west ham|west ham united", "#7A263A", "#1BB1E7"],
+  ["wolverhampton|wolves|wolverhampton wanderers", "#FDB913", "#231F20"],
+  ["leicester|leicester city", "#003090", "#FFFFFF"],
+  ["ipswich|ipswich town", "#3A64A3", "#FFFFFF"],
+  ["southampton", "#D71920", "#FFFFFF", "rayures"],
+  ["sheffield united", "#EE2737", "#FFFFFF", "rayures"],
+  ["sheffield wednesday", "#1D5BA4", "#FFFFFF", "rayures"],
+  ["coventry|coventry city", "#59CBE8", "#FFFFFF"],
+  ["middlesbrough", "#E11B22", "#FFFFFF"],
+  ["west bromwich|west brom|west bromwich albion", "#122F67", "#FFFFFF", "rayures"],
+  ["norwich|norwich city", "#FFF200", "#00A650"],
+  ["watford", "#FBEE23", "#000000"],
+  ["stoke|stoke city", "#E03A3E", "#FFFFFF", "rayures"],
+  ["hull|hull city", "#F5A12D", "#000000", "rayures"],
+  ["derby|derby county", "#FFFFFF", "#000000"],
+  ["queens park rangers|qpr", "#1D5BA4", "#FFFFFF", "cerceaux"],
+  ["swansea|swansea city", "#FFFFFF", "#000000"],
+  ["cardiff|cardiff city", "#0070B5", "#FFFFFF"],
+  ["bradford|bradford city", "#8B1A3A", "#FDB913"],
+  ["blackburn|blackburn rovers", "#009EE0", "#FFFFFF"],
+  ["preston|preston north end", "#FFFFFF", "#0A2240"],
+  ["millwall", "#001D5E", "#FFFFFF"],
+  ["bristol city", "#E21B23", "#FFFFFF"],
+  ["portsmouth", "#001489", "#FFFFFF"],
+  ["wrexham", "#D71920", "#FFFFFF"],
+  ["birmingham|birmingham city", "#1C3F94", "#FFFFFF"],
+  ["charlton|charlton athletic", "#D4021D", "#FFFFFF"],
+  ["luton|luton town", "#F78F1E", "#002D62"],
+  ["reading", "#004494", "#FFFFFF", "cerceaux"],
+  // Espagne
+  ["real madrid", "#FFFFFF", "#FEBE10"],
+  ["barcelone|barcelona|barca", "#A50044", "#004D98", "rayures"],
+  ["atletico madrid|atletico de madrid|atletico|atleti", "#CB3524", "#FFFFFF", "rayures"],
+  ["athletic bilbao|athletic club|bilbao", "#EE2523", "#FFFFFF", "rayures"],
+  ["real sociedad", "#0067B1", "#FFFFFF", "rayures"],
+  ["villarreal", "#FFE114", "#005187"],
+  ["betis|real betis|betis seville", "#0BB363", "#FFFFFF", "rayures"],
+  ["seville|sevilla", "#FFFFFF", "#D71A28"],
+  ["valence|valencia", "#FFFFFF", "#000000"],
+  ["celta vigo|celta", "#8AC3EE", "#FFFFFF"],
+  ["osasuna", "#D91A21", "#0A346F"],
+  ["getafe", "#005999", "#FFFFFF"],
+  ["girona|gerone", "#DA291C", "#FFFFFF", "rayures"],
+  ["rayo vallecano|rayo", "#FFFFFF", "#E53027", "bande"],
+  ["majorque|mallorca|real majorque", "#E20613", "#000000"],
+  ["alaves|deportivo alaves", "#0761AF", "#FFFFFF", "rayures"],
+  ["espanyol|espanyol barcelone", "#007FC8", "#FFFFFF", "rayures"],
+  ["las palmas", "#FFE400", "#0055A4"],
+  ["leganes", "#0047AB", "#FFFFFF", "rayures"],
+  ["valladolid|real valladolid", "#921B88", "#FFFFFF", "rayures"],
+  ["elche", "#FFFFFF", "#05642C"],
+  ["levante", "#00428C", "#B4053F", "rayures"],
+  ["oviedo|real oviedo", "#0A3A8C", "#FFFFFF"],
+  ["saragosse|zaragoza|real saragosse|real zaragoza", "#FFFFFF", "#003DA5"],
+  ["grenade|granada", "#E0122A", "#FFFFFF", "cerceaux"],
+  ["cadix|cadiz", "#FDE607", "#0045A7"],
+  ["almeria", "#E2001A", "#FFFFFF", "rayures"],
+  ["racing santander", "#00843D", "#FFFFFF"],
+  ["deportivo la corogne|la corogne|deportivo", "#0055A4", "#FFFFFF", "rayures"],
+  ["sporting gijon", "#E2001A", "#FFFFFF", "rayures"],
+  ["eibar", "#00396B", "#C8102E", "rayures"],
+  ["malaga", "#0067B1", "#FFFFFF", "rayures"],
+  // Italie
+  ["juventus|juve", "#000000", "#FFFFFF", "rayures"],
+  ["inter milan|inter|internazionale", "#0068A8", "#000000", "rayures"],
+  ["ac milan|milan", "#FB090B", "#000000", "rayures"],
+  ["naples|napoli", "#12A0D7", "#FFFFFF"],
+  ["as rome|rome|roma|as roma", "#8E1F2F", "#F0BC42"],
+  ["lazio|lazio rome", "#87D8F7", "#FFFFFF"],
+  ["atalanta|atalanta bergame", "#1E71B8", "#000000", "rayures"],
+  ["fiorentina", "#482E92", "#FFFFFF"],
+  ["bologne|bologna", "#A21C26", "#1A2F48", "rayures"],
+  ["torino", "#8A1E03", "#FFFFFF"],
+  ["genoa|genes", "#A71930", "#002855"],
+  ["sampdoria", "#1B5497", "#FFFFFF"],
+  ["udinese", "#000000", "#FFFFFF", "rayures"],
+  ["cagliari", "#A6192E", "#002350"],
+  ["lecce", "#FFED00", "#E30613", "rayures"],
+  ["verone|hellas verone|verona|hellas verona", "#FFE600", "#002D72"],
+  ["empoli", "#005BAC", "#FFFFFF"],
+  ["monza", "#E4002B", "#FFFFFF"],
+  ["parme|parma", "#FFD200", "#1B3F8F"],
+  ["como", "#0B2C5F", "#FFFFFF"],
+  ["sassuolo", "#00A752", "#000000", "rayures"],
+  ["cremonese", "#ED1C24", "#A7A9AC", "rayures"],
+  ["pise|pisa", "#000000", "#00529F", "rayures"],
+  ["venise|venezia", "#000000", "#F28C28"],
+  ["frosinone", "#FFDE00", "#0055A4"],
+  ["salernitana", "#7E1A2C", "#FFFFFF"],
+  ["palerme|palermo", "#F4A6C8", "#000000"],
+  ["bari", "#FFFFFF", "#E30613"],
+  // Allemagne
+  ["bayern munich|bayern|bayern munchen", "#DC052D", "#FFFFFF"],
+  ["borussia dortmund|dortmund|bvb", "#FDE100", "#000000"],
+  ["bayer leverkusen|leverkusen", "#E32221", "#000000"],
+  ["rb leipzig|leipzig", "#FFFFFF", "#DD0741"],
+  ["stuttgart|vfb stuttgart", "#FFFFFF", "#E32219"],
+  ["eintracht francfort|francfort|eintracht frankfurt|frankfurt", "#000000", "#E1000F"],
+  ["wolfsburg", "#65B32E", "#FFFFFF"],
+  ["borussia monchengladbach|monchengladbach|gladbach", "#FFFFFF", "#00A54F"],
+  ["fribourg|freiburg", "#E2001A", "#000000"],
+  ["hoffenheim", "#1961B5", "#FFFFFF"],
+  ["werder breme|werder bremen|breme|bremen|werder", "#1D9053", "#FFFFFF"],
+  ["mayence|mainz", "#C3141E", "#FFFFFF"],
+  ["augsbourg|augsburg", "#BA3733", "#46714D"],
+  ["union berlin", "#EB1923", "#FFFFFF"],
+  ["heidenheim", "#E30613", "#003B79"],
+  ["bochum", "#005CA9", "#FFFFFF"],
+  ["sankt pauli|st pauli|saint pauli", "#5C3A21", "#FFFFFF"],
+  ["cologne|koln", "#FFFFFF", "#ED1C24"],
+  ["hambourg|hamburg|hsv", "#FFFFFF", "#0A3F86"],
+  ["holstein kiel|kiel", "#004A99", "#FFFFFF"],
+  ["schalke|schalke 04", "#004D9D", "#FFFFFF"],
+  ["hertha berlin|hertha", "#005CA9", "#FFFFFF", "rayures"],
+  ["darmstadt", "#004E9F", "#FFFFFF"],
+  // France
+  ["paris saint germain|psg|paris sg", "#004170", "#DA291C", "centre"],
+  ["marseille|olympique de marseille|om", "#FFFFFF", "#2FAEE0"],
+  ["lyon|olympique lyonnais|ol", "#14387F", "#DA0812"],
+  ["monaco", "#E7001E", "#FFFFFF", "diagonale"],
+  ["lille|losc|losc lille", "#E01E13", "#20325F"],
+  ["lens", "#EC1C24", "#FFE500"],
+  ["rennes|stade rennais", "#E13327", "#000000"],
+  ["nice", "#E4002B", "#000000", "rayures"],
+  ["nantes", "#FCDD09", "#007A3D"],
+  ["strasbourg|racing strasbourg", "#009FE3", "#FFFFFF"],
+  ["toulouse|tfc", "#6B3E98", "#FFFFFF"],
+  ["brest|stade brestois", "#E30613", "#FFFFFF"],
+  ["reims|stade reims", "#EE2223", "#FFFFFF"],
+  ["montpellier", "#00266A", "#F2752F"],
+  ["auxerre|aj auxerre", "#FFFFFF", "#0F3D7F"],
+  ["angers", "#000000", "#FFFFFF", "rayures"],
+  ["le havre|havre", "#8AB4E1", "#0B2D5B"],
+  ["saint etienne|st etienne|asse", "#009639", "#FFFFFF"],
+  ["lorient", "#F58113", "#000000"],
+  ["metz", "#7A0F2E", "#FFFFFF"],
+  ["paris fc", "#0B2648", "#6FB7E8"],
+  ["bordeaux|girondins bordeaux", "#001E50", "#FFFFFF"],
+  ["caen|stade malherbe caen", "#E2001A", "#004B9B"],
+  ["guingamp|en avant guingamp", "#E2001A", "#000000"],
+  ["bastia", "#0055A4", "#FFFFFF"],
+  ["ajaccio", "#E2001A", "#FFFFFF"],
+  ["troyes|estac", "#0055A4", "#FFFFFF"],
+  ["sochaux", "#FFD400", "#00337F"],
+  ["clermont|clermont foot", "#E2001A", "#00337F"],
+  // Reste de l'Europe
+  ["benfica", "#E83030", "#FFFFFF"],
+  ["porto", "#00428C", "#FFFFFF", "rayures"],
+  ["sporting|sporting portugal|sporting cp|sporting lisbonne", "#008057", "#FFFFFF", "cerceaux"],
+  ["braga|sporting braga", "#E2001A", "#FFFFFF"],
+  ["ajax|ajax amsterdam", "#FFFFFF", "#D2122E", "centre"],
+  ["psv|psv eindhoven", "#ED1C24", "#FFFFFF", "rayures"],
+  ["feyenoord|feyenoord rotterdam", "#E2001A", "#FFFFFF"],
+  ["az alkmaar|az", "#E2001A", "#FFFFFF"],
+  ["celtic|celtic glasgow", "#018749", "#FFFFFF", "cerceaux"],
+  ["rangers|glasgow rangers", "#1B458F", "#FFFFFF"],
+  ["club bruges|bruges|club brugge", "#0072CE", "#000000", "rayures"],
+  ["anderlecht", "#4F2D7F", "#FFFFFF"],
+  ["genk|racing genk", "#0055A4", "#FFFFFF"],
+  ["union saint gilloise|union sg", "#FFDD00", "#002F6C"],
+  ["galatasaray", "#A90432", "#FDB912"],
+  ["fenerbahce", "#FFED00", "#002D72", "rayures"],
+  ["besiktas", "#000000", "#FFFFFF", "rayures"],
+  ["trabzonspor", "#6C1D45", "#87CEEB"],
+  ["salzbourg|rb salzbourg|salzburg|red bull salzburg", "#FFFFFF", "#DD0741"],
+  ["sturm graz", "#000000", "#FFFFFF", "rayures"],
+  ["chakhtar donetsk|chakhtar|shakhtar donetsk|shakhtar", "#F27B13", "#000000", "rayures"],
+  ["dynamo kiev|dynamo kyiv", "#FFFFFF", "#0055A4"],
+  ["copenhague|fc copenhague|copenhagen", "#FFFFFF", "#0055A4"],
+  ["young boys", "#FFDD00", "#000000"],
+  ["bale|fc bale|basel", "#E2001A", "#0055A4"],
+  ["slavia prague", "#E2001A", "#FFFFFF"],
+  ["olympiakos|olympiacos", "#E2001A", "#FFFFFF", "rayures"],
+  ["paok|paok salonique", "#000000", "#FFFFFF", "rayures"],
+  ["panathinaikos", "#007A3D", "#FFFFFF"],
+  ["etoile rouge|etoile rouge belgrade|crvena zvezda|red star belgrade", "#E2001A", "#FFFFFF", "rayures"],
+  ["dinamo zagreb", "#0055A4", "#FFFFFF"],
+  ["ferencvaros", "#007A3D", "#FFFFFF", "rayures"],
+  ["bodo glimt", "#FFDD00", "#000000"],
+  ["malmo|malmo ff", "#7FB7E6", "#FFFFFF"]
+];
+const MOTS_VIDES = new Set(["fc", "cf", "ac", "as", "sc", "afc", "ssc", "us", "rc", "rcd", "cd", "sd", "ud", "ca", "sv", "vfb", "vfl", "tsg", "bv", "bsc", "osc", "ogc", "sco", "sl", "club", "de", "del", "di", "du", "la", "le", "les", "the", "of", "1"]);
+function clesClub(nom) {
+  const mots = String(nom).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  return [mots.join(" "), mots.filter((m) => !MOTS_VIDES.has(m)).join(" ")];
+}
+const CLUBS = new Map();
+for (const passe of [0, 1]) for (const c of COULEURS) for (const nom of c[0].split("|")) {
+  const k = clesClub(nom)[passe];
+  if (k && !CLUBS.has(k)) CLUBS.set(k, c);
+}
+const estCouleur = (x) => typeof x === "string" && /^#[0-9a-f]{3,8}$/i.test(x);
+function couleursClub(nom, extra) {
+  const donne = extra && extra[nom];
+  if (Array.isArray(donne) && estCouleur(donne[0]) && estCouleur(donne[1])) return [donne[0], donne[1], typeof donne[2] === "string" ? donne[2] : ""];
+  for (const k of clesClub(nom)) if (CLUBS.has(k)) { const c = CLUBS.get(k); return [c[1], c[2], c[3] || ""]; }
+  return null;
+}
+const ECU = "M17 0L34 5V19C34 29 26 35 17 38C8 35 0 29 0 19V5Z";
+function motif(c1, c2, m) {
+  const fond = `<rect width="34" height="38" fill="${c1}"/>`;
+  const l = 34 / 7, h = 38 / 7;
+  if (m === "rayures") return fond + [1, 3, 5].map((i) => `<rect x="${(i * l).toFixed(2)}" width="${l.toFixed(2)}" height="38" fill="${c2}"/>`).join("");
+  if (m === "cerceaux") return fond + [1, 3, 5].map((i) => `<rect y="${(i * h).toFixed(2)}" width="34" height="${h.toFixed(2)}" fill="${c2}"/>`).join("");
+  if (m === "diagonale") return `<rect width="34" height="38" fill="${c2}"/><path d="M0 0H34L0 38Z" fill="${c1}"/>`;
+  if (m === "bande") return fond + `<path d="M34 4V15L0 41V30Z" fill="${c2}"/>`;
+  if (m === "centre") return fond + `<rect x="12" width="10" height="38" fill="${c2}"/>`;
+  return `<rect width="17" height="38" fill="${c1}"/><rect x="17" width="17" height="38" fill="${c2}"/>`;
+}
+let numEcu = 0;
+function ecusson(nom, extra) {
+  const c = couleursClub(nom, extra);
+  if (!c) return `<span class="ecu" aria-hidden="true">${esc(sigle(nom))}</span>`;
+  const id = "ecu" + (++numEcu);
+  return `<svg class="ecu-c" viewBox="0 0 34 38" aria-hidden="true"><defs><clipPath id="${id}"><path d="${ECU}"/></clipPath></defs>` +
+    `<g clip-path="url(#${id})">${motif(c[0], c[1], c[2])}<path d="${ECU}" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.4"/></g>` +
+    `<path d="M9 6.5L17 4.2L25 6.5" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+}
+
+function equipes(match, extra) {
   const noms = String(match).split(/\s+[–—-]\s+|\s+vs\.?\s+/i);
   if (noms.length !== 2) return `<div class="equipes"><div class="eq">${esc(match)}</div></div>`;
-  return `<div class="equipes">${noms.map((e) => `<div class="eq"><span class="ecu" aria-hidden="true">${esc(sigle(e))}</span>${esc(e.trim())}</div>`).join("")}</div>`;
+  return `<div class="equipes">${noms.map((e) => `<div class="eq">${ecusson(e.trim(), extra)}${esc(e.trim())}</div>`).join("")}</div>`;
 }
 function tetePari(p) {
   return `<div class="pari-tete">${drapeau(p.comp)}<span class="comp">${esc(p.comp)}</span><span class="heure">${esc(p.heure)}</span></div>`;
@@ -552,7 +796,7 @@ function cartePari(p, n) {
   return `
     <article class="carte pari" style="--niv:${n.couleur};--niv-encre:${n.encre}">
       ${tetePari(p)}
-      ${equipes(p.match)}
+      ${equipes(p.match, p.couleurs)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
         <div class="cote chiffre"><span>Cote</span><b data-cote="${p.cote}">${cote(p.cote)}</b></div>
@@ -636,7 +880,7 @@ function afficherVip() {
     <article class="carte prono">
       ${p.exemple ? '<span class="exemple">Exemple</span>' : ""}
       ${tetePari(p)}
-      ${equipes(p.match)}
+      ${equipes(p.match, p.couleurs)}
       <div class="choix-bloc">
         <div class="choix">${esc(p.choix)}</div>
         <div class="cote chiffre"><span>Cote</span><b data-cote="${p.cote}">${cote(p.cote)}</b></div>
