@@ -1243,8 +1243,8 @@ function rendreCarteResultats() {
   let ligne;
   if (pts.length < 2) {
     info.textContent = "La courbe des paris, gagnés comme perdus";
-    // Pas encore de résultats : une simple vague, sans tendance
-    ligne = "M0 28C10 24 18 31 30 28S50 23 62 27S82 31 100 26";
+    // Pas encore de résultats : un dessin en attendant, remplacé par la vraie courbe dès le premier jour noté
+    ligne = "M0 31L13 27L25 33L39 24L52 26L65 18L79 21L100 8";
   } else {
     info.textContent = `100 € → ${euros(pts[pts.length - 1].v)} en suivant La Fiole`;
     // La vraie courbe, étirée sur toute la largeur de la case
