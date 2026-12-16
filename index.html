@@ -732,6 +732,7 @@ const HISTORIQUE = /*HISTO_DEBUT*/[
 ]/*HISTO_FIN*/;
 
 // Résultats des pronos VIP, ajoutés à la main (gagnés comme perdus). La tâche de nuit n'y touche pas.
+// Ajoute les nouveaux à la fin de la liste : sur le site, les plus récents s'affichent en haut.
 const HISTO_VIP = /*HISTOVIP_DEBUT*/[
   { date: "2026-12-15", match: "Roumanie F. – Espagne F. et Pays-Bas F. – Pologne F.", choix: "Combiné : victoire de la Roumanie + victoire des Pays-Bas", cote: 1.80, resultat: "gagne", score: "32-30 et 34-26" },
   { date: "2026-12-15", match: "Al-Ahli – Al-Ettifaq", choix: "Ivan Toney buteur (ou son remplaçant)", cote: 1.85, resultat: "gagne", score: "3-1" },
@@ -1775,7 +1776,8 @@ function rendreResultatsVip() {
   const bloc = ([date, liste]) => {
     const g = liste.filter((p) => p.resultat === "gagne").length;
     const j = liste.filter((p) => p.resultat !== "annule").length;
-    return `<h3 class="vh-jour"><span>${esc(dateLongue(date))}</span><span class="vh-score">${g}/${j} gagné${g > 1 ? "s" : ""}</span></h3>` + liste.map((p) => {
+    // Dans un même jour, le dernier prono ajouté s'affiche en haut
+    return `<h3 class="vh-jour"><span>${esc(dateLongue(date))}</span><span class="vh-score">${g}/${j} gagné${g > 1 ? "s" : ""}</span></h3>` + [...liste].reverse().map((p) => {
       const [cl, txt] = etatPari(p.resultat);
       return `<div class="ligne-res"><span class="qui">${esc(p.match)}${p.score ? ` (${esc(p.score)})` : ""}</span><span class="droite"><span class="etat ${cl}">${txt}</span><span class="cote-p">${cote(Number(p.cote))}</span></span><span class="quoi">${esc(p.choix)}</span></div>`;
     }).join("");
