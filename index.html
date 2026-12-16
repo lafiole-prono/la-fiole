@@ -391,6 +391,30 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .payer{transition:opacity .25s ease,filter .25s ease}
 .payer.mp{background:transparent;border:1.5px solid var(--bord);color:var(--texte);cursor:default}
 </style>
+<style>
+/* Bilan et résultats VIP (écran VIP) */
+.vip-bilan{margin-top:12px;padding:16px 18px;border-color:rgba(242,204,99,.35);background:linear-gradient(160deg,rgba(242,204,99,.10),rgba(242,204,99,0) 60%),var(--surface)}
+.vb-tete{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.vb-tete b{font:800 19px var(--titre);font-stretch:112%}
+.vb-tete span{font-size:13px;color:var(--doux)}
+.vb-chiffres{display:grid;grid-template-columns:1.1fr 1fr 1.2fr;gap:10px;margin-top:12px}
+.vb-chiffres strong{display:block;font:800 26px/1 var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
+.vb-chiffres .vb-taux strong{color:#f2cc63;font-size:32px}
+.vb-chiffres span{display:block;margin-top:4px;font-size:13px;color:var(--doux)}
+.vb-barre{height:8px;margin-top:14px;border-radius:4px;background:var(--surface2);overflow:hidden}
+.vb-barre i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#c9922a,#f2cc63)}
+.vb-lien{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:12px;padding:0 14px;border-radius:14px;background:var(--surface2);color:var(--texte);font-weight:700;text-decoration:none}
+.vb-lien svg{width:20px;height:20px}
+.vb-vide{margin:8px 0 0;color:var(--doux)}
+.vip-histo{margin-top:16px}
+.vh-sous{margin:4px 0 0;font-size:14px;color:var(--doux)}
+.vh-jour{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--bord);font-size:16px}
+.vh-score{font-size:13px;font-weight:700;color:#f2cc63;white-space:nowrap}
+.vh-jour + .ligne-res{border-top:0}
+.vh-plus{margin-top:12px}
+.vh-plus summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;color:var(--doux)}
+@media (max-width:420px){.vb-chiffres strong{font-size:22px}.vb-chiffres .vb-taux strong{font-size:28px}}
+</style>
 <main id="v-vip" hidden>
   <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
   <div class="bandeau vip">
@@ -406,6 +430,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
     <p class="code-msg" id="code-msg" role="status" aria-live="polite"></p>
   </form>
   <div class="code-actif" id="code-actif" hidden><span id="code-actif-txt"></span><button type="button" id="code-quitter">Se déconnecter</button></div>
+  <section class="carte vip-bilan" id="vip-bilan" aria-label="Bilan des pronos VIP" hidden></section>
   <div class="vipgrille" id="vip-public" hidden>
     <div class="verrou">
       <div class="carte cadenas">
@@ -427,6 +452,7 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
   </div>
   <div class="liste" id="vip-liste"></div>
   <p class="note" id="vip-note"></p>
+  <section class="carte jour-res vip-histo" id="vip-histo" hidden></section>
 </main>
 
 <style>
@@ -859,7 +885,7 @@ function sigle(nom) {
 }
 // ====== COULEURS DES CLUBS (écussons) ======
 // [noms possibles séparés par |, couleur 1, couleur 2, motif, sigle affiché (facultatif)]
-// motif : (rien) = 2 moitiés, "rayures" verticales, "cerceaux" horizontaux, "diagonale", "bande" en écharpe, "centre" = bande au milieu.
+// motif : (rien) = 2 moitiés, "rayures" verticales, "cerceaux" horizontaux, "diagonale", "bande" en écharpe, "centre" = bande au milieu, "quartiers" = arlequin en 4 quarts.
 // Club absent de la liste : l'écusson affiche ses initiales (ou les couleurs données dans le pari, champ couleurs).
 const COULEURS = [
   // Angleterre
@@ -913,6 +939,9 @@ const COULEURS = [
   // Espagne
   ["real madrid", "#FFFFFF", "#FEBE10", "", "RMA"],
   ["barcelone|barcelona|barca", "#A50044", "#004D98", "rayures"],
+  ["arosa|arosa sc|arosa sociedad cultural", "#D7141A", "#FFFFFF", "quartiers", "ARO"],
+  ["reus|reus fc reddis|reus fcr|reddis", "#C8102E", "#111111", "rayures", "REU"],
+  ["sant andreu|ue sant andreu|san andres", "#FCDD09", "#DA121A", "rayures", "SAN"],
   ["atletico madrid|atletico de madrid|atletico|atleti", "#CB3524", "#FFFFFF", "rayures", "ATM"],
   ["athletic bilbao|athletic club|bilbao", "#EE2523", "#FFFFFF", "rayures", "ATH"],
   ["real sociedad", "#0067B1", "#FFFFFF", "rayures", "RSO"],
@@ -1107,6 +1136,7 @@ function motif(c1, c2, m) {
   if (m === "diagonale") return `<rect width="34" height="38" fill="${c2}"/><path d="M0 0H34L0 38Z" fill="${c1}"/>`;
   if (m === "bande") return fond + `<path d="M34 4V15L0 41V30Z" fill="${c2}"/>`;
   if (m === "centre") return fond + `<rect x="12" width="10" height="38" fill="${c2}"/>`;
+  if (m === "quartiers") return fond + `<rect x="17" width="17" height="19" fill="${c2}"/><rect y="19" width="17" height="19" fill="${c2}"/>`;
   return `<rect width="17" height="38" fill="${c1}"/><rect x="17" width="17" height="38" fill="${c2}"/>`;
 }
 let numEcu = 0;
@@ -1484,6 +1514,7 @@ function majAccueilVip() {
 }
 
 function afficherVip() {
+  rendreResultatsVip();
   if (ESPACE !== "public") return rendreListeVip(VIP);
   const ouvert = Boolean(vipOuvert);
   document.getElementById("code-vip").hidden = ouvert;
@@ -1689,6 +1720,56 @@ function afficherResultats() {
   dessinerCourbe(document.getElementById("res-trace"), pts, COULEUR_COURBE[filtreRes]);
   zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; filtreChoisi = true; afficherResultats(); }));
 }
+// ====== Bilan et résultats VIP (écran VIP) ======
+// Taux de réussite, gain net à 100 € par prono, et tous les pronos VIP terminés, du plus récent au plus ancien.
+function rendreResultatsVip() {
+  const bilanZone = document.getElementById("vip-bilan");
+  const histoZone = document.getElementById("vip-histo");
+  const finis = HISTO_VIP.filter((p) => p.resultat === "gagne" || p.resultat === "perdu" || p.resultat === "annule");
+  bilanZone.hidden = false;
+  if (!finis.length) {
+    bilanZone.innerHTML = `<div class="vb-tete"><b>Bilan <span class="or">VIP</span></b></div><p class="vb-vide">Le taux de réussite s'affichera ici dès le premier prono VIP terminé.</p>`;
+    histoZone.hidden = true;
+    histoZone.innerHTML = "";
+    return;
+  }
+  const joues = finis.filter((p) => p.resultat !== "annule");
+  const gagnes = joues.filter((p) => p.resultat === "gagne").length;
+  const rembourses = finis.length - joues.length;
+  const taux = joues.length ? Math.round((gagnes * 100) / joues.length) : null;
+  const net = Math.round(joues.reduce((s, p) => s + (p.resultat === "gagne" ? 100 * (Number(p.cote) - 1) : -100), 0) * 100) / 100;
+  const netTxt = (net > 0 ? "+" : net < 0 ? "−" : "") + euros(Math.abs(net));
+  const jourCourt = (iso) => { const [a, m, j] = iso.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); };
+  const premier = finis.map((p) => p.date).sort()[0];
+  bilanZone.innerHTML = `
+    <div class="vb-tete"><b>Bilan <span class="or">VIP</span></b><span>depuis le ${esc(jourCourt(premier))}</span></div>
+    <div class="vb-chiffres">
+      <div class="vb-taux"><strong>${taux === null ? "–" : taux + " %"}</strong><span>de réussite</span></div>
+      <div><strong>${gagnes}/${joues.length}</strong><span>gagné${gagnes > 1 ? "s" : ""}${rembourses ? `, ${rembourses} remboursé${rembourses > 1 ? "s" : ""}` : ""}</span></div>
+      <div><strong>${netTxt}</strong><span>en misant 100 € par prono</span></div>
+    </div>
+    <div class="vb-barre" role="img" aria-label="${taux === null ? "Pas encore de prono joué" : taux + " % de pronos gagnés"}"><i style="width:${taux || 0}%"></i></div>
+    <a class="vb-lien" href="#resultats" data-vers-vip>Voir la courbe VIP<svg class="ic" aria-hidden="true"><use href="#chevron"/></svg></a>`;
+  const parJour = new Map();
+  for (const p of finis) parJour.set(p.date, [...(parJour.get(p.date) || []), p]);
+  const jours = [...parJour.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  const bloc = ([date, liste]) => {
+    const g = liste.filter((p) => p.resultat === "gagne").length;
+    const j = liste.filter((p) => p.resultat !== "annule").length;
+    return `<h3 class="vh-jour"><span>${esc(dateLongue(date))}</span><span class="vh-score">${g}/${j} gagné${g > 1 ? "s" : ""}</span></h3>` + liste.map((p) => {
+      const [cl, txt] = etatPari(p.resultat);
+      return `<div class="ligne-res"><span class="qui">${esc(p.match)}${p.score ? ` (${esc(p.score)})` : ""}</span><span class="droite"><span class="etat ${cl}">${txt}</span><span class="cote-p">${cote(Number(p.cote))}</span></span><span class="quoi">${esc(p.choix)}</span></div>`;
+    }).join("");
+  };
+  const anciens = jours.slice(3);
+  histoZone.innerHTML = `<h2>Résultats <span class="or">VIP</span></h2><p class="vh-sous">Tous les pronos VIP terminés, gagnés comme perdus.</p>${jours.slice(0, 3).map(bloc).join("")}` +
+    (anciens.length ? `<details class="vh-plus"><summary>Voir ${anciens.length === 1 ? "le jour d'avant" : `les ${anciens.length} jours d'avant`}</summary>${anciens.map(bloc).join("")}</details>` : "");
+  histoZone.hidden = false;
+}
+// « Voir la courbe VIP » ouvre la page Résultats directement sur le filtre VIP
+document.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest("[data-vers-vip]")) { filtreRes = "vip"; filtreChoisi = true; }
+});
 function rendreCarteResultats() {
   const pts = courbe("tout");
   const info = document.getElementById("res-info");
