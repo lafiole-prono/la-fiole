@@ -103,11 +103,21 @@ html[data-sens=arriere]::view-transition-new(root){animation-name:vt-entre-g}
 .marque{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--texte);font:800 23px/1 var(--titre);font-stretch:118%;letter-spacing:-0.02em;min-height:48px}
 .marque svg{width:38px;height:38px}
 .age{padding:5px 11px;border-radius:999px;border:1.5px solid var(--texte);font-size:13px;font-weight:800;line-height:1.2}
+.pouls-ligne{max-width:1000px;margin:0 auto;padding:0 16px 10px}
+.pouls{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:4px 12px 4px 10px;border-radius:999px;background:rgba(52,210,123,.10);border:1px solid rgba(52,210,123,.30);color:#bff5d6;font-size:13px;font-weight:650}
+.pouls[hidden]{display:none}
+.pouls-pt{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#34d27b}
+.pouls-pt::after{content:"";position:absolute;inset:0;border-radius:50%;background:#34d27b;animation:pouls 1.8s ease-out infinite}
+@keyframes pouls{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
+.pouls-txt{transition:opacity .3s ease}
+.pouls-txt.sort{opacity:0}
+.pouls-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.pouls-pt::after{animation:none}}
 </style>
 <header class="tete"><div>
   <a class="marque" href="#"><svg class="ic" aria-hidden="true"><use href="#logo"/></svg>La Fiole</a>
   <span class="age" aria-label="Interdit aux moins de 18 ans">18+</span>
-</div></header>
+</div><p class="pouls-ligne"><span class="pouls" id="pouls" hidden><i class="pouls-pt" aria-hidden="true"></i><span class="pouls-txt" aria-hidden="true"></span><span class="pouls-sr"></span></span></p></header>
 
 <style>
 .promo{position:relative;display:block;overflow:hidden;background:linear-gradient(90deg,#6428ee,#b54cf6 50%,#6428ee);background-size:200% 100%;animation:promo-fond 6s linear infinite;color:#fff;text-decoration:none;white-space:nowrap;font-size:15px;font-weight:700}
@@ -2042,6 +2052,52 @@ async function chargerTableur() {
   }
 }
 
+// ====== Pastille verte (en haut à gauche) ======
+// Uniquement des infos vraies, calculées à partir des données du site : paris du jour à jour,
+// bilan du dernier jour noté (paris gratuits + pronos VIP), et abonnés du canal Telegram gratuit.
+// TELEGRAM.abonnes : nombre réel, mis à jour chaque nuit. Affiché seulement à partir de TELEGRAM.seuil abonnés.
+const TELEGRAM = { abonnes: 3, seuil: 50 };
+let minuteurPouls = null;
+function majPouls() {
+  const zone = document.getElementById("pouls");
+  if (!zone) return;
+  const isoParis = (d) => d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  const auj = isoParis(new Date());
+  const hier = isoParis(new Date(Date.now() - 864e5));
+  const messages = [];
+  const nbParis = JOUR && JOUR.paris ? Object.values(JOUR.paris).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0) : 0;
+  if (JOUR && JOUR.date === auj && nbParis) messages.push("Paris du jour mis à jour aujourd'hui");
+  const parDate = new Map();
+  for (const j of HISTORIQUE) for (const p of j.paris || []) parDate.set(j.date, [...(parDate.get(j.date) || []), p]);
+  for (const p of HISTO_VIP) parDate.set(p.date, [...(parDate.get(p.date) || []), p]);
+  const dates = [...parDate.keys()].sort();
+  for (let k = dates.length - 1; k >= 0; k--) {
+    const joues = parDate.get(dates[k]).filter((p) => p.resultat === "gagne" || p.resultat === "perdu");
+    if (!joues.length) continue;
+    const g = joues.filter((p) => p.resultat === "gagne").length;
+    const [a, m, j] = dates[k].split("-").map(Number);
+    const quand = dates[k] === auj ? "Aujourd'hui" : dates[k] === hier ? "Hier" : "Le " + new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    messages.push(`${quand} : ${g} prono${g > 1 ? "s" : ""} gagné${g > 1 ? "s" : ""} sur ${joues.length}`);
+    break;
+  }
+  if (TELEGRAM.abonnes >= TELEGRAM.seuil) messages.push(`${TELEGRAM.abonnes.toLocaleString("fr-FR")} membres sur le Telegram`);
+  clearInterval(minuteurPouls);
+  if (!messages.length) { zone.hidden = true; return; }
+  zone.hidden = false;
+  zone.querySelector(".pouls-sr").textContent = messages.join(". ");
+  const texte = zone.querySelector(".pouls-txt");
+  let i = 0;
+  texte.textContent = messages[0];
+  texte.classList.remove("sort");
+  const calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (messages.length < 2 || calme) return;
+  minuteurPouls = setInterval(() => {
+    if (zone.matches(":hover")) return;
+    texte.classList.add("sort");
+    setTimeout(() => { i = (i + 1) % messages.length; texte.textContent = messages[i]; texte.classList.remove("sort"); }, 300);
+  }, 4500);
+}
+
 let etatMaj = enMaintenance();
 let journeeAffichee = "";
 async function demarrer() {
@@ -2049,6 +2105,7 @@ async function demarrer() {
   await chargerTableur();
   journeeAffichee = journee();
   rendreAccueil();
+  majPouls();
   router();
 }
 demarrer();
