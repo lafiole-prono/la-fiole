@@ -629,7 +629,7 @@ details.tableau th{color:var(--doux);font-weight:600}
 </style>
 <main id="v-resultats" hidden>
   <a class="retour" href="#" data-parent="espace"><svg class="ic" aria-hidden="true"><use href="#retour"/></svg>Paris du jour</a>
-  <div class="bandeau bk"><div><h1>Résultats</h1><p>Ce que tu aurais gagné en misant 100 € sur chaque prono, gagnés comme perdus.</p></div></div>
+  <div class="bandeau bk"><div><h1>Résultats</h1><p>Ce que tu aurais gagné en misant 200 € sur chaque prono, gagnés comme perdus.</p></div></div>
   <div id="res-contenu"></div>
 </main>
 
@@ -1670,8 +1670,8 @@ function joursResultats() {
 const miseDe = (p) => (p.niveau === "vip" ? (Number(p.cote) <= 1.45 ? 6.5 : Number(p.cote) <= 2.3 ? 3 : 1.5) : MISE_MOY[p.niveau]);
 const joue = (p) => p.resultat === "gagne" || p.resultat === "perdu";
 const dateCourte = (iso) => { const [a, m, j] = iso.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
-// Calcul simple : 100 € misés sur chaque pari, à sa cote. Gagné : +100 × (cote − 1). Perdu : −100. Remboursé : 0.
-const MISE_FIXE = 100;
+// Calcul simple : 200 € misés sur chaque pari, à sa cote. Gagné : +200 × (cote − 1). Perdu : −200. Remboursé : 0.
+const MISE_FIXE = 200;
 function courbe(filtre) {
   let net = 0;
   const jours = joursResultats();
@@ -1705,7 +1705,7 @@ function dessinerCourbe(zone, pts, couleur) {
   const graduations = [max - marge, min + marge].filter((v, i, t) => i === 0 || Math.abs(v - t[0]) > 0.5);
   const id = "deg" + (++numFiole);
   const dernier = pts[pts.length - 1];
-  zone.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gain net : ${signe(dernier.v)} en misant 100 € par pari">
+  zone.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Gain net : ${signe(dernier.v)} en misant 200 € par pari">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${couleur}" stop-opacity=".28"/><stop offset="1" stop-color="${couleur}" stop-opacity="0"/></linearGradient></defs>
     ${graduations.map((v) => `<line class="grille" x1="${g}" x2="${W - d}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${g - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(Math.round(v))} €</text>`).join("")}
     <line class="depart" x1="${g}" x2="${W - d}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/><text x="${g - 8}" y="${(Y(0) + 4).toFixed(1)}" text-anchor="end">0 €</text>
@@ -1771,18 +1771,18 @@ function afficherResultats() {
     <div class="filtres" role="group" aria-label="Niveau affiché">${FILTRES.map(([k, t]) => `<button type="button" data-filtre="${k}" aria-pressed="${k === filtreRes}">${t}</button>`).join("")}</div>
     <section class="carte courbe-carte">
       <div class="hero-res"><strong>${signe(dernier.v)}</strong><span class="evo"><i aria-hidden="true">${dernier.v >= 0 ? "▲" : "▼"}</i> ${rendement >= 0 ? "+" : "−"}${Math.abs(rendement).toLocaleString("fr-FR")}\u00a0% de rendement</span></div>
-      <p class="depuis">${pts.length > 1 ? `Gain net en misant 100 € sur chaque ${filtreRes === "vip" ? "prono VIP" : filtreRes === "tout" ? "pari Safe ou Semi-safe" : "pari " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])} depuis le ${esc(dateCourte(pts[0].date))} : ${pluriel(nbParis, "pari")}, ${euros(mises)} misés, ${euros(mises + dernier.v)} récupérés.` : "Pas encore de pari terminé à ce niveau."}</p>
+      <p class="depuis">${pts.length > 1 ? `Gain net en misant 200 € sur chaque ${filtreRes === "vip" ? "prono VIP" : filtreRes === "tout" ? "pari Safe ou Semi-safe" : "pari " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])} depuis le ${esc(dateCourte(pts[0].date))} : ${pluriel(nbParis, "pari")}, ${euros(mises)} misés, ${euros(mises + dernier.v)} récupérés.` : "Pas encore de pari terminé à ce niveau."}</p>
       <div class="trace" id="res-trace"></div>
     </section>
     <div class="stats">${stats}</div>
     <section class="carte jour-res"><h2>Le ${esc(dateLongue(jour.date).toLowerCase())}</h2>${lignes}</section>
     <details class="carte tableau" style="padding:4px 16px 12px"><summary>Voir jour par jour</summary><table><thead><tr><th>Jour</th><th>Paris</th><th>Du jour</th><th>Total</th></tr></thead><tbody>${tableau}</tbody></table></details>
-    <p class="note">Calcul : 100 € misés sur chaque pari, à sa cote (relevée vers 1h30 pour les paris gratuits, annoncée pour les pronos VIP). Un pari gagné rapporte 100 € × (cote − 1), un pari perdu coûte 100 €, un pari remboursé ne compte pas. « Tout » compte les paris Safe et Semi-safe, la courbe VIP les pronos VIP. Les paris Risqué ne sont pas comptés : on y mise bien moins. 100 € par pari est un exemple de calcul, pas une mise conseillée : pour tes vraies mises, suis la méthode Bankroll. Les résultats passés ne disent rien des prochains.</p>`;
+    <p class="note">Calcul : 200 € misés sur chaque pari, à sa cote (relevée vers 1h30 pour les paris gratuits, annoncée pour les pronos VIP). Un pari gagné rapporte 200 € × (cote − 1), un pari perdu coûte 200 €, un pari remboursé ne compte pas. « Tout » compte les paris Safe et Semi-safe, la courbe VIP les pronos VIP. Les paris Risqué ne sont pas comptés : on y mise bien moins. 200 € par pari est un exemple de calcul, pas une mise conseillée : pour tes vraies mises, suis la méthode Bankroll. Les résultats passés ne disent rien des prochains.</p>`;
   dessinerCourbe(document.getElementById("res-trace"), pts, COULEUR_COURBE[filtreRes]);
   zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; filtreChoisi = true; afficherResultats(); }));
 }
 // ====== Bilan et résultats VIP (écran VIP) ======
-// Taux de réussite, gain net à 100 € par prono, et tous les pronos VIP terminés, du plus récent au plus ancien.
+// Taux de réussite, gain net à 200 € par prono, et tous les pronos VIP terminés, du plus récent au plus ancien.
 function rendreResultatsVip() {
   const bilanZone = document.getElementById("vip-bilan");
   const histoZone = document.getElementById("vip-histo");
@@ -1798,7 +1798,7 @@ function rendreResultatsVip() {
   const gagnes = joues.filter((p) => p.resultat === "gagne").length;
   const rembourses = finis.length - joues.length;
   const taux = joues.length ? Math.round((gagnes * 100) / joues.length) : null;
-  const net = Math.round(joues.reduce((s, p) => s + (p.resultat === "gagne" ? 100 * (Number(p.cote) - 1) : -100), 0) * 100) / 100;
+  const net = Math.round(joues.reduce((s, p) => s + (p.resultat === "gagne" ? MISE_FIXE * (Number(p.cote) - 1) : -MISE_FIXE), 0) * 100) / 100;
   const netTxt = (net > 0 ? "+" : net < 0 ? "−" : "") + euros(Math.abs(net));
   const jourCourt = (iso) => { const [a, m, j] = iso.split("-").map(Number); return new Date(a, m - 1, j).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); };
   const premier = finis.map((p) => p.date).sort()[0];
@@ -1807,7 +1807,7 @@ function rendreResultatsVip() {
     <div class="vb-chiffres">
       <div class="vb-taux"><strong>${taux === null ? "–" : taux + " %"}</strong><span>de réussite</span></div>
       <div><strong>${gagnes}/${joues.length}</strong><span>gagné${gagnes > 1 ? "s" : ""}${rembourses ? `, ${rembourses} remboursé${rembourses > 1 ? "s" : ""}` : ""}</span></div>
-      <div><strong>${netTxt}</strong><span>en misant 100 € par prono</span></div>
+      <div><strong>${netTxt}</strong><span>en misant 200 € par prono</span></div>
     </div>
     <div class="vb-barre" role="img" aria-label="${taux === null ? "Pas encore de prono joué" : taux + " % de pronos gagnés"}"><i style="width:${taux || 0}%"></i></div>
     <a class="vb-lien" href="#resultats" data-vers-vip>Voir la courbe VIP<svg class="ic" aria-hidden="true"><use href="#chevron"/></svg></a>`;
@@ -1869,7 +1869,7 @@ function rendreCarteResultats() {
     // Pas encore de résultats : un dessin en attendant, remplacé par la vraie courbe dès le premier jour noté
     ligne = "M0 31L13 27L25 33L39 24L52 26L65 18L79 21L100 8";
   } else {
-    info.textContent = `${signe(pts[pts.length - 1].v)} en misant 100 € par pari`;
+    info.textContent = `${signe(pts[pts.length - 1].v)} en misant 200 € par pari`;
     // La vraie courbe, étirée sur toute la largeur de la case
     const vals = pts.map((p) => p.v);
     const min = Math.min(...vals), max = Math.max(...vals), ec = max - min || 1;
