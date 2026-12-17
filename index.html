@@ -598,8 +598,8 @@ footer p{max-width:1000px;margin:0 auto;padding:18px 16px calc(18px + env(safe-a
 .trace text{fill:var(--doux);font:600 11px "Archivo",sans-serif}
 .trace .fin{stroke:var(--surface);stroke-width:2}
 .bulle-info{position:absolute;top:0;padding:6px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--bord);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;transform:translateX(-50%);box-shadow:0 8px 20px -8px #000}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:560px){.stats{gap:8px}}
 .stat{padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--bord)}
 .stat b{display:block;font-size:14px}
 .stat strong{display:block;margin-top:4px;font:800 26px/1 var(--titre);font-stretch:105%;font-variant-numeric:tabular-nums}
@@ -1654,14 +1654,15 @@ calculer();
 // ====== Résultats ======
 // Mise moyenne de la méthode bankroll, en % de la bankroll du jour.
 const MISE_MOY = { safe: 6.5, semi: 3, risque: 1.5 };
-const FILTRES = [["tout", "Tout"], ["safe", "Safe"], ["semi", "Semi-safe"], ["risque", "Risqué"], ["vip", "VIP"]];
+const FILTRES = [["tout", "Tout"], ["safe", "Safe"], ["semi", "Semi-safe"], ["vip", "VIP"]];
 let filtreRes = "tout", filtreChoisi = false;
 const NIVEAU_VIP = { cle: "vip", nom: "VIP", encre: "#f2cc63" };
 const metaNiveau = (cle) => (cle === "vip" ? NIVEAU_VIP : NIVEAUX[cle] || NIVEAUX.safe);
 // Les jours de résultats : paris gratuits (HISTORIQUE) et pronos VIP (HISTO_VIP), par date
 function joursResultats() {
   const m = new Map();
-  for (const j of HISTORIQUE) m.set(j.date, [...(m.get(j.date) || []), ...(j.paris || [])]);
+  // Les paris Risqué ne comptent pas dans les résultats : on y mise bien moins
+  for (const j of HISTORIQUE) m.set(j.date, [...(m.get(j.date) || []), ...(j.paris || []).filter((p) => p.niveau !== "risque")]);
   for (const p of HISTO_VIP) m.set(p.date, [...(m.get(p.date) || []), { ...p, niveau: "vip" }]);
   return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([date, paris]) => ({ date, paris }));
 }
@@ -1755,7 +1756,7 @@ function afficherResultats() {
   const nbParis = pts.reduce((n, p) => n + p.n, 0);
   const mises = nbParis * MISE_FIXE;
   const rendement = mises ? Math.round((dernier.v / mises) * 1000) / 10 : 0;
-  const stats = [...Object.values(NIVEAUX), NIVEAU_VIP].map((n) => {
+  const stats = [...Object.values(NIVEAUX).filter((n) => n.cle !== "risque"), NIVEAU_VIP].map((n) => {
     const b = bilan(n.cle);
     return `<div class="stat"><b style="color:${n.encre}">${n.nom}</b><strong>${b.joues ? Math.round((b.gagnes * 100) / b.joues) + "\u00a0%" : "–"}</strong><span>${b.gagnes} gagné${b.gagnes > 1 ? "s" : ""} sur ${b.joues}</span></div>`;
   }).join("");
@@ -1770,13 +1771,13 @@ function afficherResultats() {
     <div class="filtres" role="group" aria-label="Niveau affiché">${FILTRES.map(([k, t]) => `<button type="button" data-filtre="${k}" aria-pressed="${k === filtreRes}">${t}</button>`).join("")}</div>
     <section class="carte courbe-carte">
       <div class="hero-res"><strong>${signe(dernier.v)}</strong><span class="evo"><i aria-hidden="true">${dernier.v >= 0 ? "▲" : "▼"}</i> ${rendement >= 0 ? "+" : "−"}${Math.abs(rendement).toLocaleString("fr-FR")}\u00a0% de rendement</span></div>
-      <p class="depuis">${pts.length > 1 ? `Gain net en misant 100 € sur chaque ${filtreRes === "vip" ? "prono VIP" : filtreRes === "tout" ? "pari gratuit" : "pari " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])} depuis le ${esc(dateCourte(pts[0].date))} : ${pluriel(nbParis, "pari")}, ${euros(mises)} misés, ${euros(mises + dernier.v)} récupérés.` : "Pas encore de pari terminé à ce niveau."}</p>
+      <p class="depuis">${pts.length > 1 ? `Gain net en misant 100 € sur chaque ${filtreRes === "vip" ? "prono VIP" : filtreRes === "tout" ? "pari Safe ou Semi-safe" : "pari " + esc(FILTRES.find((f) => f[0] === filtreRes)[1])} depuis le ${esc(dateCourte(pts[0].date))} : ${pluriel(nbParis, "pari")}, ${euros(mises)} misés, ${euros(mises + dernier.v)} récupérés.` : "Pas encore de pari terminé à ce niveau."}</p>
       <div class="trace" id="res-trace"></div>
     </section>
     <div class="stats">${stats}</div>
     <section class="carte jour-res"><h2>Le ${esc(dateLongue(jour.date).toLowerCase())}</h2>${lignes}</section>
     <details class="carte tableau" style="padding:4px 16px 12px"><summary>Voir jour par jour</summary><table><thead><tr><th>Jour</th><th>Paris</th><th>Du jour</th><th>Total</th></tr></thead><tbody>${tableau}</tbody></table></details>
-    <p class="note">Calcul : 100 € misés sur chaque pari, à sa cote (relevée vers 1h30 pour les paris gratuits, annoncée pour les pronos VIP). Un pari gagné rapporte 100 € × (cote − 1), un pari perdu coûte 100 €, un pari remboursé ne compte pas. « Tout » compte les paris gratuits, la courbe VIP les pronos VIP. 100 € par pari est un exemple de calcul, pas une mise conseillée : pour tes vraies mises, suis la méthode Bankroll. Les résultats passés ne disent rien des prochains.</p>`;
+    <p class="note">Calcul : 100 € misés sur chaque pari, à sa cote (relevée vers 1h30 pour les paris gratuits, annoncée pour les pronos VIP). Un pari gagné rapporte 100 € × (cote − 1), un pari perdu coûte 100 €, un pari remboursé ne compte pas. « Tout » compte les paris Safe et Semi-safe, la courbe VIP les pronos VIP. Les paris Risqué ne sont pas comptés : on y mise bien moins. 100 € par pari est un exemple de calcul, pas une mise conseillée : pour tes vraies mises, suis la méthode Bankroll. Les résultats passés ne disent rien des prochains.</p>`;
   dessinerCourbe(document.getElementById("res-trace"), pts, COULEUR_COURBE[filtreRes]);
   zone.querySelectorAll("[data-filtre]").forEach((b) => b.addEventListener("click", () => { filtreRes = b.dataset.filtre; filtreChoisi = true; afficherResultats(); }));
 }
@@ -2145,7 +2146,7 @@ function majPouls() {
   const nbParis = JOUR && JOUR.paris ? Object.values(JOUR.paris).reduce((n, l) => n + (Array.isArray(l) ? l.length : 0), 0) : 0;
   if (JOUR && JOUR.date === auj && nbParis) messages.push("Paris du jour mis à jour aujourd'hui");
   const parDate = new Map();
-  for (const j of HISTORIQUE) for (const p of j.paris || []) parDate.set(j.date, [...(parDate.get(j.date) || []), p]);
+  for (const j of HISTORIQUE) for (const p of (j.paris || []).filter((x) => x.niveau !== "risque")) parDate.set(j.date, [...(parDate.get(j.date) || []), p]);
   for (const p of HISTO_VIP) parDate.set(p.date, [...(parDate.get(p.date) || []), p]);
   const dates = [...parDate.keys()].sort();
   for (let k = dates.length - 1; k >= 0; k--) {
